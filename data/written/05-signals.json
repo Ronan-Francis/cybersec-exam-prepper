@@ -1,0 +1,293 @@
+{
+  "chapter": 5,
+  "name": "Cybersecurity signals",
+  "slides": "pp. 65–80",
+  "questions": [
+    {
+      "id": "w5-d1",
+      "kind": "diagnostic",
+      "concepts": ["intake"],
+      "marks": 4,
+      "prompt": "A service receives an uploaded file. What layers of evidence can it use to decide what the file is, and what should it do on a match, a mismatch and an unknown?",
+      "scheme": [
+        { "point": "Layers: extension (a user-supplied claim), signature (initial byte check), parser (structural validation), hash (trusted baseline)", "marks": 1, "source": "slides p.70" },
+        { "point": "Match: continue validation; the service still checks the file's structure", "marks": 1, "source": "slides p.67" },
+        { "point": "Mismatch: hold the upload, record the disagreement, and reject or quarantine under the agreed policy", "marks": 1, "source": "slides p.67" },
+        { "point": "Unknown: keep the uncertainty visible and send for further inspection; don't label it malicious or valid", "marks": 1, "source": "slides p.67" }
+      ],
+      "modelAnswer": "The extension is only the user's claim. The signature (the first bytes) gives an initial check of the file family, a parser validates its structure, and a hash compares it with a trusted baseline. If the signature matches the claimed type, validation continues, because the structure still needs checking. If it doesn't match, the service holds the upload, records the disagreement, and rejects or quarantines it under the agreed policy. If it's unknown, it keeps the uncertainty visible and sends the file for further inspection, without calling it either malicious or valid. Each decision and its reason is logged.",
+      "mistakes": ["Trusting the extension.", "Treating an unknown signature as proof of malware."]
+    },
+    {
+      "id": "w5-d2",
+      "kind": "diagnostic",
+      "concepts": ["hashes"],
+      "marks": 3,
+      "prompt": "What question does a file hash answer, and what can't it tell you?",
+      "scheme": [
+        { "point": "It answers whether the bytes match a recorded baseline (e.g. SHA-256 of the approved file)", "marks": 1, "source": "slides pp.66, 68" },
+        { "point": "A mismatch means the bytes differ from the baseline (any change gives a different hash)", "marks": 1, "source": "slides p.68" },
+        { "point": "It doesn't say who changed the file, when, or why", "marks": 1, "source": "slides p.68" }
+      ],
+      "modelAnswer": "A hash answers a narrow question: are these bytes the same as the baseline? You record the SHA-256 of the approved file, calculate it again later and compare. A mismatch shows the bytes now differ from the baseline, since even a small change gives a completely different hash. It doesn't say who changed the file, when, or why.",
+      "mistakes": ["Saying a hash shows a file is malicious."]
+    },
+    {
+      "id": "w5-d3",
+      "kind": "diagnostic",
+      "concepts": ["eventlogs"],
+      "marks": 4,
+      "prompt": "What do Windows events 4624 and 4625 record, what should you ask about each, and why might an expected event be missing?",
+      "scheme": [
+        { "point": "4624 is a successful logon; 4625 is a failed logon", "marks": 1, "source": "slides p.73" },
+        { "point": "Ask which account, on which computer, from what source, using which logon type (2 interactive, 3 network)", "marks": 1, "source": "slides p.73" },
+        { "point": "Missing because of audit settings (e.g. process creation 4688 needs auditing), retention (overwritten), or access (no permission to read)", "marks": 1, "source": "slides p.74" },
+        { "point": "'No event found' describes the collection, not proof the action didn't happen", "marks": 1, "source": "slides p.74" }
+      ],
+      "modelAnswer": "4624 records a successful logon and 4625 a failed one. For each, ask which account, on which computer, from what source and with which logon type: type 2 is interactive at the computer, type 3 is network access. Compare failures with any later success. An expected event may be absent because auditing wasn't enabled for it (process creation, 4688, needs specific auditing), because older records were overwritten under retention, or because the analyst lacks permission to read the Security log. 'No event found' describes the collection, not proof that nothing happened.",
+      "mistakes": ["Concluding 'no logon happened' because no 4624 was found."]
+    },
+    {
+      "id": "w5-d4",
+      "kind": "diagnostic",
+      "concepts": ["registry"],
+      "marks": 3,
+      "prompt": "Why are Run keys in the Registry of interest to a security analyst, and what must you do before calling a value 'new'?",
+      "scheme": [
+        { "point": "A Run value can start a program when a user signs in, so it is used for persistence (survives a reboot)", "marks": 1, "source": "slides pp.75–76" },
+        { "point": "Legitimate software uses Run keys too; investigate the path, file signature, hash, signer, process telemetry and approved software baseline", "marks": 1, "source": "slides p.76" },
+        { "point": "A live view shows current state: to call a value 'new', compare with a trusted prior snapshot or collection record", "marks": 1, "source": "slides p.75" }
+      ],
+      "modelAnswer": "A value under ...\\CurrentVersion\\Run starts a program when the user signs in, so malware uses it to survive a reboot (persistence). Ordinary software uses the same keys, so a value needs investigating: its path, the file's signature, hash and signer, process telemetry, and the approved software baseline. A live Registry view only shows current or retained state, so you can only call a value 'new' by comparing it with a trusted earlier snapshot or collection record.",
+      "mistakes": ["Calling every Run value suspicious."]
+    },
+    {
+      "id": "w5-d5",
+      "kind": "diagnostic",
+      "concepts": ["timeline"],
+      "marks": 3,
+      "prompt": "Why must records from different systems be put on one clock before you build a timeline, and what should you record when you convert a time?",
+      "scheme": [
+        { "point": "Systems record local times with different offsets, so sorting raw times can put events in the wrong order", "marks": 1, "source": "slides p.69" },
+        { "point": "Normalise every observation to UTC before sorting", "marks": 1, "source": "slides p.69" },
+        { "point": "Record the source time, the offset and the converted UTC time, so the conversion can be checked", "marks": 1, "source": "slides p.69" }
+      ],
+      "modelAnswer": "Different systems record local times with different UTC offsets, so sorting their raw values could put events in the wrong order and suggest a false sequence. Every observation is converted to UTC before sorting. For each one, keep the original source time, its offset and the converted UTC value, so anyone can check the conversion. Things like ZIP extraction times or a display's local setting aren't incident timestamps.",
+      "mistakes": ["Recording only the converted time, so nobody can check the conversion."]
+    },
+    {
+      "id": "w5-d6",
+      "kind": "diagnostic",
+      "concepts": ["reasoning"],
+      "marks": 3,
+      "prompt": "Describe the three steps from evidence to a defensible decision.",
+      "scheme": [
+        { "point": "Observe: cite exact records (file name, hash, event ID, account, path, UTC time)", "marks": 1, "source": "slides p.79" },
+        { "point": "Interpret: state a hypothesis explaining why the combination is unusual", "marks": 1, "source": "slides p.79" },
+        { "point": "Test: seek a second, independent source (process, file, network or endpoint evidence)", "marks": 1, "source": "slides p.79" }
+      ],
+      "modelAnswer": "Observe: cite the exact records, such as file name, hash, event ID, account, path and UTC time. Interpret: state a hypothesis that explains why the combination is unusual. Test: look for a second, independent source, such as process, file, network or endpoint evidence, that supports or rules out the hypothesis. Scripts can make the first pass repeatable, but the analyst still owns the conclusion.",
+      "mistakes": ["Jumping from one observation straight to a conclusion."]
+    },
+    {
+      "id": "w5-d7",
+      "kind": "diagnostic",
+      "concepts": ["logging"],
+      "marks": 4,
+      "prompt": "What should a useful application audit record contain, and what should it leave out?",
+      "scheme": [
+        { "point": "When: an unambiguous UTC timestamp and the source system", "marks": 1, "source": "slides p.71" },
+        { "point": "What: the action, resource and outcome, including a rejection reason", "marks": 1, "source": "slides p.71" },
+        { "point": "Link: a correlation ID connecting related actions, rather than relying on a filename", "marks": 1, "source": "slides p.71" },
+        { "point": "Leave out passwords and tokens", "marks": 1, "source": "slides p.71" }
+      ],
+      "modelAnswer": "A useful audit record says when (an unambiguous UTC timestamp and the source system), what (the action, the resource and the outcome, including any rejection reason), and how it links to related actions (a correlation or request ID, rather than relying on a filename). It gives enough context to investigate later while keeping passwords and tokens out of the log.",
+      "mistakes": ["Logging the full request including the session token."]
+    },
+    {
+      "id": "w5-s1",
+      "kind": "short",
+      "concepts": ["intake", "logging"],
+      "marks": 5,
+      "prompt": "A student uploads 'invoice.pdf' to a finance portal. Its first bytes don't match the PDF signature. Explain what the portal should do and why, and what it should record.",
+      "scheme": [
+        { "point": "The extension is only a user-supplied claim", "marks": 1, "source": "slides p.70" },
+        { "point": "This is a mismatch between claim and signature", "marks": 1, "source": "slides p.67" },
+        { "point": "Hold the upload, then reject or quarantine it under the agreed policy", "marks": 1, "source": "slides p.67" },
+        { "point": "Don't conclude it's malicious: record the disagreement", "marks": 1, "source": "slides p.67" },
+        { "point": "Log the decision and reason (with UTC time, outcome and correlation ID) so an analyst can reconstruct it", "marks": 1, "source": "slides pp.70–71" }
+      ],
+      "modelAnswer": "The '.pdf' extension is just the uploader's claim, and the signature contradicts it, so this is a mismatch. The portal should hold the upload and reject or quarantine it according to its agreed policy, rather than passing it on to finance staff. It shouldn't label it malware, since a mismatch could be a mislabelled file, so it records the disagreement. The log entry should give the UTC time, the action, the outcome and the reason ('signature does not match claimed type'), with a correlation ID, so an analyst can reconstruct the decision later.",
+      "mistakes": ["Accepting the file because the extension says PDF."]
+    },
+    {
+      "id": "w5-s2",
+      "kind": "short",
+      "tool": "read-output",
+      "concepts": ["eventlogs", "reasoning"],
+      "marks": 6,
+      "prompt": "Interpret these Security log events from a file server, and say what you would check next.",
+      "exhibit": {
+        "caption": "Security log extract (UTC)",
+        "lines": [
+          "14:02:11  4625  Account: j.murphy   Logon type: 3   Source: 10.20.4.77",
+          "14:02:15  4625  Account: j.murphy   Logon type: 3   Source: 10.20.4.77",
+          "14:02:19  4625  Account: j.murphy   Logon type: 3   Source: 10.20.4.77",
+          "14:03:02  4624  Account: j.murphy   Logon type: 3   Source: 10.20.4.77"
+        ]
+      },
+      "scheme": [
+        { "point": "4625 events are failed logons; 4624 is a successful logon", "marks": 1, "source": "slides p.73" },
+        { "point": "Logon type 3 is network access, not interactive at the computer", "marks": 1, "source": "slides p.73" },
+        { "point": "Same account and source: repeated failures followed by success from that source", "marks": 1, "source": "slides pp.73, 78" },
+        { "point": "This deserves investigation but isn't proof of compromise (could be a mistyped password)", "marks": 1, "source": "slides p.78" },
+        { "point": "Test with a second source: what the source machine is, process, file or network activity after 14:03", "marks": 1, "source": "slides p.79" },
+        { "point": "Missing events after the logon don't prove nothing happened (audit settings, retention)", "marks": 1, "source": "slides p.74" }
+      ],
+      "modelAnswer": "There are three failed logons (4625) for j.murphy, then a successful one (4624), all logon type 3 (network access) from 10.20.4.77, within a minute. The pattern could be someone guessing a password, or simply j.murphy mistyping it. It deserves investigation but isn't proof. Next, test with independent sources: whose machine is 10.20.4.77, was j.murphy using it then, and what file, process or network activity followed the 14:03 logon? If there are no later events, check audit settings and retention before concluding nothing happened.",
+      "mistakes": ["Declaring a brute-force attack from four events."]
+    },
+    {
+      "id": "w5-s3",
+      "kind": "short",
+      "concepts": ["logging"],
+      "marks": 5,
+      "prompt": "A web application logs every file upload, but an attacker's mass download last month was only noticed weeks later. Explain what went wrong and how logging should be designed so it actually helps.",
+      "scheme": [
+        { "point": "Recording events isn't enough: the activity wasn't noticed, escalated or acted on in time (OWASP A09)", "marks": 1, "source": "slides p.63" },
+        { "point": "Ask: would we see the misuse, and who responds? Test the full event-to-alert path", "marks": 1, "source": "slides p.63" },
+        { "point": "Downloads (not just uploads) need recording: action, resource and outcome", "marks": 1, "source": "slides p.71" },
+        { "point": "Records need UTC times and a correlation ID to reconstruct activity", "marks": 1, "source": "slides p.71" },
+        { "point": "Keep passwords and tokens out of logs", "marks": 1, "source": "slides p.71" }
+      ],
+      "modelAnswer": "The application recorded some events, but the misuse wasn't noticed or acted on in time, which is a Security Logging and Alerting Failure (A09). Logging uploads alone also missed the action that mattered: the downloads. Logs should record each security-relevant action with a UTC timestamp, the action, resource and outcome, and a correlation ID, without passwords or tokens. Then someone must own alerting: ask 'would we see this misuse, and who responds?' and test the whole path from event to alert to response.",
+      "mistakes": ["Proposing 'log more' without anyone receiving an alert."]
+    },
+    {
+      "id": "w5-x1",
+      "kind": "scenario",
+      "tool": "read-output",
+      "concepts": ["eventlogs", "registry", "reasoning", "timeline"],
+      "title": "A morning at Kerrigan Solicitors",
+      "case": "Kerrigan Solicitors' IT provider has collected these records from the reception PC. All times have already been normalised to UTC.",
+      "exhibit": {
+        "caption": "Correlated records (UTC)",
+        "lines": [
+          "10:14-10:16  Security 4625 x3   Account: reception   Logon type 3   Source: 192.168.1.50",
+          "10:18        Security 4624      Account: reception   Logon type 3   Source: 192.168.1.50",
+          "10:21        Registry: new value under HKCU\\...\\CurrentVersion\\Run",
+          "             'Updater' -> C:\\Users\\Public\\upd.exe  (unsigned)",
+          "10:24        New USB storage device observed (device ID recorded)",
+          "             No process-creation (4688) events found for the period"
+        ]
+      },
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Interpret each record.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Three failed network logons for 'reception' from one source", "marks": 1, "source": "slides p.73" },
+            { "point": "Then a successful network logon for the same account and source", "marks": 1, "source": "slides pp.73, 78" },
+            { "point": "The Run value will start upd.exe whenever the user signs in: possible persistence", "marks": 1, "source": "slides pp.75–76" },
+            { "point": "The unsigned file in a Public folder is an unusual path worth investigating", "marks": 1, "source": "slides p.76" },
+            { "point": "A storage device with that identifier was observed in the records", "marks": 1, "source": "slides p.77" },
+            { "point": "No 4688 events: process-creation auditing may not be enabled", "marks": 1, "source": "slides p.74" }
+          ],
+          "modelAnswer": "From 10:14 to 10:16 there were three failed network logons (4625, type 3) for 'reception' from 192.168.1.50, then a success (4624) from the same source at 10:18. At 10:21 a Run value was added that will start C:\\Users\\Public\\upd.exe whenever the user signs in. That is a possible persistence mechanism, and an unsigned file in the Public folder is an unusual path. At 10:24 a USB storage device was observed. There are no process-creation events (4688), probably because that auditing isn't enabled."
+        },
+        {
+          "label": "b",
+          "prompt": "What can't be concluded from these records alone?",
+          "marks": 5,
+          "scheme": [
+            { "point": "The sequence deserves investigation, but doesn't by itself prove malware ran", "marks": 1, "source": "slides p.78" },
+            { "point": "Or that data left the computer", "marks": 1, "source": "slides p.78" },
+            { "point": "The USB trace doesn't show a particular file was copied, opened or exfiltrated", "marks": 1, "source": "slides p.77" },
+            { "point": "'New' Run value needs comparison with a trusted earlier snapshot", "marks": 1, "source": "slides p.75" },
+            { "point": "Missing 4688 events don't prove no process ran", "marks": 1, "source": "slides p.74" }
+          ],
+          "modelAnswer": "The records don't show that upd.exe actually ran, since there are no process events, and their absence doesn't prove it didn't. They don't show that data left the PC: the USB record only shows a device with that ID was seen, not that any file was copied. The Run value can only be called new if it is compared with a trusted earlier snapshot. And nothing here identifies who was at the keyboard or at 192.168.1.50. The sequence deserves investigation, but it isn't yet a conclusion."
+        },
+        {
+          "label": "c",
+          "prompt": "Apply the observe, interpret, test approach to these records.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Observe: cite exact records: event IDs, account, source, path, UTC times", "marks": 1, "source": "slides p.79" },
+            { "point": "Order the sources on one clock (UTC), keeping each record's original time and offset so the order can be checked", "marks": 1, "source": "slides p.69" },
+            { "point": "Interpret: state a hypothesis, e.g. someone gained access and set up persistence", "marks": 1, "source": "slides p.79" },
+            { "point": "Explain why the combination is unusual (failures → success → Run value → USB within minutes)", "marks": 1, "source": "slides pp.78–79" },
+            { "point": "Test: check upd.exe's hash, signature and signer against the approved software baseline", "marks": 1, "source": "slides p.76" },
+            { "point": "Test: seek process, file or network evidence (e.g. what 192.168.1.50 is)", "marks": 1, "source": "slides p.79" },
+            { "point": "Test: correlate the USB device with file-access and transfer records before claiming anything about data", "marks": 1, "source": "slides p.77" }
+          ],
+          "modelAnswer": "Observe: list the exact records, with event IDs, the account, the source address, the Run value's path and the UTC times, keeping each source's original time and offset so the ordering can be checked. Interpret: the hypothesis is that someone guessed or obtained the reception password over the network, then set up a program to run at every sign-in, and possibly connected storage. The combination within ten minutes is what makes it unusual. Test: hash upd.exe and check its signature against the approved software baseline; find out what machine 192.168.1.50 is and what it was doing; look for process telemetry or antivirus records; and correlate the USB device with file-access and transfer records before saying anything about data."
+        },
+        {
+          "label": "d",
+          "prompt": "Recommend two changes so the next investigation has better evidence.",
+          "marks": 3,
+          "scheme": [
+            { "point": "Enable relevant auditing such as process creation (4688)", "marks": 1, "source": "slides p.74" },
+            { "point": "Keep logs long enough (retention) and collect trusted Registry snapshots as a baseline", "marks": 1, "source": "slides pp.74–75" },
+            { "point": "Make sure someone is alerted and responds to patterns like repeated failures then success", "marks": 1, "source": "slides p.63" }
+          ],
+          "modelAnswer": "Turn on process-creation auditing, so the next investigation can see whether a program like upd.exe ran. Keep logs longer and take regular trusted snapshots of startup locations, so 'new' can actually be shown. And make sure repeated failures followed by a success raise an alert that someone responds to."
+        }
+      ],
+      "mistakes": ["Concluding data was stolen because a USB device appeared."]
+    },
+    {
+      "id": "w5-x2",
+      "kind": "scenario",
+      "concepts": ["intake", "hashes", "logging"],
+      "title": "An assignment submission service",
+      "case": "A university is building a service where students submit assignments as PDF or DOCX files. Submissions are stored and later opened by lecturers. Approved marking templates are kept on the same server and must never be altered.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Design a layered intake check for submissions.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Extension: treat it as a claim only", "marks": 1, "source": "slides p.70" },
+            { "point": "Signature: check the initial bytes fit the claimed family", "marks": 1, "source": "slides p.70" },
+            { "point": "Parser: validate the file's structure even when the signature matches", "marks": 1, "source": "slides pp.67, 70" },
+            { "point": "Decisions: match → continue; mismatch → hold and reject or quarantine; unknown → further inspection", "marks": 1, "source": "slides p.67" },
+            { "point": "Log the decision and reason", "marks": 1, "source": "slides p.70" }
+          ],
+          "modelAnswer": "Treat the extension as the student's claim. Check the signature against the claimed type. Even if it matches, run a parser to validate the structure before storing it. A match continues; a mismatch is held and rejected or quarantined according to policy; an unknown is kept visible and sent for inspection, not labelled. Every decision is logged with its reason."
+        },
+        {
+          "label": "b",
+          "prompt": "How could hashes be used to protect the marking templates, and what are the limits?",
+          "marks": 4,
+          "scheme": [
+            { "point": "Record a SHA-256 baseline of each approved template", "marks": 1, "source": "slides p.68" },
+            { "point": "Recalculate later and compare: same or different", "marks": 1, "source": "slides p.68" },
+            { "point": "A mismatch shows the bytes differ", "marks": 1, "source": "slides p.68" },
+            { "point": "But not who changed them, when or why, so other records are needed", "marks": 1, "source": "slides p.68" }
+          ],
+          "modelAnswer": "When each template is approved, record its SHA-256 hash. Periodically, or before use, recalculate and compare. A mismatch shows the bytes have changed since approval. It doesn't show who changed the template, when or why, so audit records and file-system evidence are needed to explain a change."
+        },
+        {
+          "label": "c",
+          "prompt": "Write out the fields of an audit record for a rejected submission, and explain each.",
+          "marks": 6,
+          "scheme": [
+            { "point": "UTC timestamp", "marks": 1, "source": "slides p.71" },
+            { "point": "Source system", "marks": 1, "source": "slides p.71" },
+            { "point": "Action and resource (e.g. upload of assignment-3 for module X)", "marks": 1, "source": "slides p.71" },
+            { "point": "Outcome and rejection reason", "marks": 1, "source": "slides p.71" },
+            { "point": "Correlation ID linking related actions, not relying on the filename", "marks": 1, "source": "slides p.71" },
+            { "point": "No passwords or tokens in the record", "marks": 1, "source": "slides p.71" }
+          ],
+          "modelAnswer": "time=2026-12-13T14:05:22Z (unambiguous UTC); source=submit-web-02 (which system); action=upload, resource=assignment-3/student 2041 (what was attempted); outcome=rejected, reason=signature does not match .pdf (the result and why); correlation=req-8f21 (links this to the student's other actions, since filenames repeat). The record leaves out passwords and session tokens."
+        }
+      ],
+      "mistakes": ["Storing the uploaded file's full content in the log."]
+    }
+  ]
+}

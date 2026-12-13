@@ -1,0 +1,252 @@
+{
+  "chapter": 3,
+  "name": "Data hiding",
+  "slides": "pp. 36–52",
+  "questions": [
+    {
+      "id": "w3-d1",
+      "kind": "diagnostic",
+      "concepts": ["stego"],
+      "marks": 3,
+      "prompt": "What is the difference between cryptography and steganography? Can they be used together?",
+      "scheme": [
+        { "point": "Cryptography hides what a message says: content is unreadable without the key, but the communication may still be obvious", "marks": 1, "source": "slides p.37" },
+        { "point": "Steganography hides that a message exists, by embedding it in a carrier (image, audio, text)", "marks": 1, "source": "slides p.37" },
+        { "point": "They can be combined: encrypt the message, then embed the ciphertext", "marks": 1, "source": "slides p.37" }
+      ],
+      "modelAnswer": "Cryptography answers 'what does this message say?': encryption makes the content unreadable without the key, but anyone watching can still see that a message was sent. Steganography answers 'is there a message here?': it embeds the message in an ordinary-looking carrier such as an image, audio or text, so the communication is less apparent. The two can be combined by encrypting the message first and then embedding the ciphertext.",
+      "mistakes": ["Calling steganography a kind of encryption. It conceals existence, not content."]
+    },
+    {
+      "id": "w3-d2",
+      "kind": "diagnostic",
+      "concepts": ["lsb"],
+      "marks": 3,
+      "prompt": "Explain in words how least-significant-bit (LSB) embedding hides data in an image, and why 'hard to see' doesn't mean 'undetectable'.",
+      "scheme": [
+        { "point": "A pixel's colour is stored as red, green and blue values; the LSB is the final binary digit of a value", "marks": 1, "source": "slides p.39" },
+        { "point": "Changing the LSB changes the value only slightly; repeating this across selected pixels encodes a bit sequence", "marks": 1, "source": "slides p.39" },
+        { "point": "The small changes can accumulate or leave statistical clues, so they can still be detected", "marks": 1, "source": "slides pp.39, 41" }
+      ],
+      "modelAnswer": "Each pixel's colour is stored as red, green and blue values, and the least significant bit is the last binary digit of each value. Changing it changes the colour value by the smallest possible step, which the eye can't see. Doing this across selected pixels spells out the hidden bits. But the changes are still real: across many pixels they add up and can leave statistical patterns that steganalysis can find. So 'hard to see' doesn't mean 'undetectable'.",
+      "mistakes": ["Working through binary arithmetic. The lecturer treats the arithmetic as awareness only; explain the idea."]
+    },
+    {
+      "id": "w3-d3",
+      "kind": "diagnostic",
+      "concepts": ["steganalysis"],
+      "marks": 3,
+      "prompt": "Name the layers of checks used in steganalysis, and give one limitation.",
+      "scheme": [
+        { "point": "File properties (unexpected size, format or metadata) and statistical patterns (distributions that differ from expected files)", "marks": 1, "source": "slides p.43" },
+        { "point": "Visual or audio artefacts, and context and behaviour (unexpected upload, transfer or process access)", "marks": 1, "source": "slides p.43" },
+        { "point": "Limit: simple checks can miss sophisticated embedding; comparing with a known original helps, but one is often unavailable", "marks": 1, "source": "slides p.43" }
+      ],
+      "modelAnswer": "Steganalysis layers four kinds of check: file properties (an unexpected size, format or metadata change), statistical patterns (pixel or signal distributions that differ from normal files), visual or audio artefacts (colour variation or distortion), and context and behaviour (an unexpected upload, transfer or process accessing the file). The limit is that simple checks can miss sophisticated embedding, and the best comparison, the original carrier, is often not available.",
+      "mistakes": ["Only listing 'look at the picture'. Most detection is statistical or contextual."]
+    },
+    {
+      "id": "w3-d4",
+      "kind": "diagnostic",
+      "concepts": ["entropy"],
+      "marks": 4,
+      "prompt": "What does Shannon entropy measure? What does a high entropy value suggest, and what doesn't it prove?",
+      "scheme": [
+        { "point": "It measures uncertainty: the average information in bits per outcome (0 bits when the next value is known; up to 8 bits per byte when all 256 values are equally likely)", "marks": 1, "source": "slides p.44" },
+        { "point": "High entropy suggests compressed, encrypted or packed content and can prioritise inspection", "marks": 1, "source": "slides p.45" },
+        { "point": "It doesn't identify the cause or prove malware: compressed media and legitimate encrypted data are also high", "marks": 1, "source": "slides p.45" },
+        { "point": "A high measured entropy doesn't make a generator safe for secrets: use a CSPRNG", "marks": 1, "source": "slides p.45" }
+      ],
+      "modelAnswer": "Shannon entropy measures uncertainty: the average information, in bits, carried by each outcome. A value that is always the same has 0 bits; a fair coin has 1 bit; a byte where all 256 values are equally likely reaches the maximum of 8 bits. A high-entropy region suggests compressed, encrypted or packed data and is a reason to look closer, but it doesn't identify the cause or prove malware, because ordinary compressed media and legitimate encryption also score high. Nor does a high score make a string safe to use as a secret: security values come from a cryptographically secure random number generator.",
+      "mistakes": ["Treating high entropy as proof of encryption or malware."]
+    },
+    {
+      "id": "w3-d5",
+      "kind": "diagnostic",
+      "concepts": ["ads"],
+      "marks": 4,
+      "prompt": "What is an NTFS alternate data stream, what legitimate use does Windows make of one, and why can it be missed?",
+      "scheme": [
+        { "point": "A named stream of bytes associated with an NTFS file or directory, alongside its default data stream", "marks": 1, "source": "slides p.46" },
+        { "point": "Legitimate use: Zone.Identifier records that a file was downloaded from the Internet zone", "marks": 1, "source": "slides pp.47–48" },
+        { "point": "Programs and tools that read only the default stream miss the named data", "marks": 1, "source": "slides p.47" },
+        { "point": "A stream doesn't run by itself, and its presence alone doesn't show the file is harmful", "marks": 1, "source": "slides pp.48–49" }
+      ],
+      "modelAnswer": "An alternate data stream is a named stream of bytes attached to an NTFS file or directory alongside its default content, written as file:streamname. Windows uses one legitimately: Zone.Identifier records that a file came from the Internet zone. A program that opens the file by name usually reads only the default stream, so data in named streams can be missed by basic browsing and tools. A stream doesn't execute itself, though: something else must read or run its contents, and a stream's presence alone doesn't make a file harmful.",
+      "mistakes": ["Saying the colon creates a second ordinary file. It names a stream of the same file."]
+    },
+    {
+      "id": "w3-s1",
+      "kind": "short",
+      "tool": "choose-tool",
+      "concepts": ["ads"],
+      "marks": 6,
+      "prompt": "An analyst suspects that files on a shared drive carry hidden NTFS streams. Which tools could they use, and how should they work through what they find?",
+      "scheme": [
+        { "point": "Enumerate streams with PowerShell's stream support (e.g. Get-Item -Stream *)", "marks": 1, "source": "slides pp.50, 101" },
+        { "point": "Or Microsoft Sysinternals Streams", "marks": 1, "source": "slides p.50" },
+        { "point": "Inspect unexpected names, sizes and content", "marks": 1, "source": "slides p.50" },
+        { "point": "Check the file's origin and the process that created or accessed the stream", "marks": 1, "source": "slides p.50" },
+        { "point": "Correlate with user actions, endpoint events, downloads and network transfers", "marks": 1, "source": "slides p.50" },
+        { "point": "Escalate unexpected streams when they appear with suspicious processes or activity; a stream alone isn't proof", "marks": 1, "source": "slides pp.48, 50" }
+      ],
+      "modelAnswer": "First enumerate: list named streams with PowerShell (Get-Item with -Stream *) or Microsoft Sysinternals Streams, because ordinary browsing shows only the default stream. Then inspect anything unexpected: the stream's name, size and content, where the file came from, and which process created or accessed it. Correlate this with user actions, endpoint events, downloads and network transfers. Finally respond: escalate streams that appear alongside suspicious processes or activity. Remember that Zone.Identifier streams are normal, and a stream's presence alone doesn't show harm.",
+      "mistakes": ["Flagging every Zone.Identifier stream as suspicious."]
+    },
+    {
+      "id": "w3-s2",
+      "kind": "short",
+      "concepts": ["entropy"],
+      "marks": 5,
+      "prompt": "A developer writes their own function to generate password-reset tokens. They argue the tokens are secure because they measured the tokens' Shannon entropy and it is high. Evaluate this argument.",
+      "scheme": [
+        { "point": "Reset tokens must be difficult to predict", "marks": 1, "source": "slides p.45" },
+        { "point": "Measured entropy of the output isn't the same as cryptographic unpredictability", "marks": 1, "source": "slides p.45" },
+        { "point": "A frequency count misses order and context: a balanced but repeating pattern can still be predictable", "marks": 1, "source": "slides p.44" },
+        { "point": "Don't roll your own generator", "marks": 1, "source": "slides p.45" },
+        { "point": "Use the platform's cryptographically secure random number generator (CSPRNG)", "marks": 1, "source": "slides p.45" }
+      ],
+      "modelAnswer": "The argument confuses two different ideas. A reset token must be difficult for an attacker to predict, and that depends on how it was generated, not on how random its output looks. Shannon entropy measured from symbol frequencies misses order and context: a balanced pattern that repeats can score well and still be predictable. The slides say not to roll your own generator or assume a string is secure because its measured entropy is high. The developer should use the platform's cryptographically secure random number generator.",
+      "mistakes": ["Agreeing because the entropy is close to 8 bits per byte."]
+    },
+    {
+      "id": "w3-s3",
+      "kind": "short",
+      "concepts": ["stego", "steganalysis"],
+      "marks": 4,
+      "prompt": "A file scanner flags an image emailed out of a company as 'possible steganography'. Does this show the sender was stealing data? Explain.",
+      "scheme": [
+        { "point": "A suspicious carrier is a lead to investigate, not proof of malicious intent", "marks": 1, "source": "slides p.42" },
+        { "point": "Legitimate uses exist, e.g. copyright watermarking, authentication and integrity signals", "marks": 1, "source": "slides p.42" },
+        { "point": "Assess purpose, exposure and impact together, including context: who sent it, to where, and whether that's unusual", "marks": 1, "source": "slides pp.42–43" },
+        { "point": "Detection checks have limits (false leads, and missed sophisticated embedding)", "marks": 1, "source": "slides p.43" }
+      ],
+      "modelAnswer": "No. The flag is a lead to investigate, not proof of intent. Steganography has legitimate and protective uses, such as copyright watermarking and authentication or integrity signals, as well as abuse such as data exfiltration. The team should look at purpose, exposure and impact together, especially context: who sent the image, to whom, and whether the transfer fits their normal behaviour. Scanner checks also have limits, so the flag could be a false lead.",
+      "mistakes": ["Treating the scanner verdict as the conclusion."]
+    },
+    {
+      "id": "w3-x1",
+      "kind": "scenario",
+      "concepts": ["stego", "steganalysis", "lsb"],
+      "title": "A design agency's image transfers",
+      "case": "A design agency sends hundreds of image files to clients every day through a file-sharing portal. The security team has been asked whether a staff member could use these images to smuggle confidential client data out of the company, and what checks could spot it.",
+      "marks": 18,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain how steganography could be used here, and why encrypting the data first would make it harder to detect.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Hide the data inside an ordinary-looking image (the carrier) so the transfer looks normal", "marks": 1, "source": "slides p.37" },
+            { "point": "Describes the flow: message → carrier → embed → stego object", "marks": 1, "source": "slides p.38" },
+            { "point": "Encrypting first means the embedded content is unreadable even if found", "marks": 1, "source": "slides p.37" },
+            { "point": "Combines hiding existence with hiding content", "marks": 1, "source": "slides p.37" }
+          ],
+          "modelAnswer": "A staff member could embed confidential data (the message) in one of the many images (the carrier), producing a stego object that looks like normal client work. Among hundreds of daily transfers, the communication itself wouldn't stand out. If they encrypt the data first and then embed the ciphertext, then even if someone extracted the hidden bits they couldn't read them. Steganography hides that a message exists, and cryptography hides what it says."
+        },
+        {
+          "label": "b",
+          "prompt": "Explain in words how a simple technique such as LSB embedding works, and why a single image may look completely normal.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Pixel colours are stored as red, green and blue values", "marks": 1, "source": "slides p.39" },
+            { "point": "The last binary digit of selected values is changed to carry the hidden bits", "marks": 1, "source": "slides p.39" },
+            { "point": "Each change alters the value only slightly, so the difference is hard to see", "marks": 1, "source": "slides p.39" },
+            { "point": "Hard to see isn't undetectable: changes can accumulate or leave statistical clues", "marks": 1, "source": "slides pp.39, 41" }
+          ],
+          "modelAnswer": "Each pixel has red, green and blue values. LSB embedding changes the last binary digit of selected values to carry the hidden bits. That changes the colour by the smallest possible step, so to the eye the image looks unchanged. But the changes add up across many pixels and can leave statistical clues, so the image looks normal without being undetectable."
+        },
+        {
+          "label": "c",
+          "prompt": "Describe layered checks the agency could apply to images leaving through the portal.",
+          "marks": 6,
+          "scheme": [
+            { "point": "File properties: unexpected size for the image, format or metadata changes", "marks": 1, "source": "slides p.43" },
+            { "point": "Statistical patterns: pixel distributions that differ from expected files", "marks": 1, "source": "slides p.43" },
+            { "point": "Visual artefacts: colour variation, distortion or quality changes", "marks": 1, "source": "slides p.43" },
+            { "point": "Context and behaviour: unexpected uploads, recipients, timing or process access", "marks": 1, "source": "slides p.43" },
+            { "point": "Compare against the known original where available (e.g. the agency's own design source file)", "marks": 1, "source": "slides p.43" },
+            { "point": "Consider what the portal and scanners actually inspect", "marks": 1, "source": "slides p.38" }
+          ],
+          "modelAnswer": "Use layers. File properties: is the file larger than expected for its dimensions and format, or has its metadata changed? Statistics: do its pixel value distributions differ from the agency's normal output? Visual artefacts: are there colour variations or quality changes? Context: is this person sending unusual volumes, to unusual recipients, at unusual times? The agency has an advantage here, because it holds the original design files and can compare the sent image with the original. Underneath all this is the question of what the portal and any scanners actually inspect."
+        },
+        {
+          "label": "d",
+          "prompt": "What are the limits of these checks, and how should a flagged image be treated?",
+          "marks": 4,
+          "scheme": [
+            { "point": "Simple checks can miss sophisticated embedding", "marks": 1, "source": "slides p.43" },
+            { "point": "A known original is often unavailable (e.g. client-supplied photos)", "marks": 1, "source": "slides p.43" },
+            { "point": "A flagged image is a lead, not proof of malicious intent", "marks": 1, "source": "slides p.42" },
+            { "point": "Legitimate explanations exist (e.g. copyright watermarking), so investigate purpose and context", "marks": 1, "source": "slides p.42" }
+          ],
+          "modelAnswer": "Simple checks can miss sophisticated embedding, and for images the agency didn't create, such as client photos, there may be no original to compare against. A flagged image is a lead, not proof: the agency may itself watermark images for copyright, which is a legitimate use of hidden data. The flag should start an investigation into purpose and context, not an accusation."
+        }
+      ],
+      "mistakes": ["Calculating LSB values instead of explaining the idea."]
+    },
+    {
+      "id": "w3-x2",
+      "kind": "scenario",
+      "tool": "read-output",
+      "concepts": ["ads", "entropy"],
+      "title": "Streams on a project report",
+      "case": "During an investigation on a Windows laptop, an analyst runs PowerShell against a document in the user's Downloads folder. A separate tool reports the entropy of each stream.",
+      "exhibit": {
+        "caption": "Stream listing and entropy",
+        "lines": [
+          "PS> Get-Item -LiteralPath .\\ProjectReport.docx -Stream *",
+          "Stream            Length",
+          ":$DATA            48211",
+          "Zone.Identifier   26",
+          "cache             1835008",
+          "",
+          "Entropy (bits per byte):  :$DATA 7.92   Zone.Identifier 3.10   cache 7.99"
+        ]
+      },
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Interpret each of the three streams.",
+          "marks": 5,
+          "scheme": [
+            { "point": ":$DATA is the default stream: the document's normal content that most tools show", "marks": 1, "source": "slides pp.46, 101" },
+            { "point": "Zone.Identifier is a normal Windows stream recording that the file came from the Internet zone", "marks": 1, "source": "slides pp.47–48" },
+            { "point": "Its presence fits a file in Downloads and isn't suspicious by itself", "marks": 1, "source": "slides p.48" },
+            { "point": "'cache' is an unexpected named stream, large compared with the document", "marks": 1, "source": "slides p.50" },
+            { "point": "Default-stream-only tools wouldn't show it, so it warrants inspection", "marks": 1, "source": "slides pp.47, 49" }
+          ],
+          "modelAnswer": "':$DATA' is the default stream: the document content that Word and most file tools read. 'Zone.Identifier' is a small stream Windows uses to record that a file came from the Internet zone; it is expected for something in Downloads. 'cache' is different: a named stream of about 1.8 MB on a 48 KB document, with a name that doesn't match any normal Windows use. Tools that only read the default stream wouldn't show it, so it needs inspecting."
+        },
+        {
+          "label": "b",
+          "prompt": "The 'cache' stream's entropy is 7.99 bits per byte. What does this suggest, and what doesn't it prove? Why is the default stream's high value less surprising?",
+          "marks": 5,
+          "scheme": [
+            { "point": "Close to the 8-bit maximum for a byte, so the content is close to uniformly distributed", "marks": 1, "source": "slides p.44" },
+            { "point": "Suggests compressed, encrypted or packed content", "marks": 1, "source": "slides p.45" },
+            { "point": "Doesn't identify the cause or prove malware", "marks": 1, "source": "slides p.45" },
+            { "point": "Useful for prioritising inspection", "marks": 1, "source": "slides p.45" },
+            { "point": "A .docx is itself a compressed format, so high entropy in the default stream is expected (legitimate compressed data is high too)", "marks": 1, "source": "slides p.45" }
+          ],
+          "modelAnswer": "7.99 is almost the 8-bit maximum, so the bytes are nearly evenly spread. That suggests the stream holds compressed, encrypted or packed data, and makes it a priority to examine. It doesn't say which, and it doesn't prove malware: legitimate compressed and encrypted data score just as high. That is also why the default stream's 7.92 isn't alarming, since a .docx is a compressed format."
+        },
+        {
+          "label": "c",
+          "prompt": "What should the analyst do next?",
+          "marks": 5,
+          "scheme": [
+            { "point": "Remember the stream doesn't run by itself: look for a program or action that reads or executes it", "marks": 1, "source": "slides p.49" },
+            { "point": "Check the process that created or accessed the stream", "marks": 1, "source": "slides p.50" },
+            { "point": "Check the file's origin (e.g. the download source)", "marks": 1, "source": "slides p.50" },
+            { "point": "Correlate with user actions, endpoint events, downloads and network transfers", "marks": 1, "source": "slides p.50" },
+            { "point": "Escalate if it appears with suspicious processes or activity; record the observations without assuming intent", "marks": 1, "source": "slides pp.50, 101" }
+          ],
+          "modelAnswer": "The stream can't run itself, so the key question is what uses it. Find which process created it and whether anything has read or executed it. Check where the file came from. Correlate the stream's appearance with the user's actions, endpoint events, the download and any network transfers. If it lines up with suspicious processes or activity, escalate. Until then, record exactly what was observed and treat it as unexplained rather than malicious."
+        }
+      ],
+      "mistakes": ["Deciding 'malware' from the entropy number alone."]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "chapter": 14,
+  "name": "Malware artefacts and indicators of compromise",
+  "slides": "pp. 195–198",
+  "concepts": [
+    {
+      "id": "ioc-sources",
+      "name": "Artefacts, indicators and their sources",
+      "summary": "A malware artefact is a trace that can be examined. An indicator of compromise (IoC) is a trace or pattern defenders use to look for suspected compromise, and its value depends on context and corroboration. Sources include files and hashes, host activity (processes, services, scheduled tasks) and network activity (DNS lookups, connection logs)."
+    },
+    {
+      "id": "ioc-correlate",
+      "name": "Correlating before deciding",
+      "summary": "Build a timeline: an unfamiliar file followed by related process and network events tells you more than a filename on its own. Record each indicator's source, collection time, context and the reasons for your confidence. Consider legitimate explanations, such as an approved application that creates scheduled tasks."
+    },
+    {
+      "id": "ioc-workflow",
+      "name": "From findings to detection",
+      "summary": "Search the available telemetry for related sightings across hosts and dates, allowing for missing records and retention limits. Validate each alert in context and document whether it warrants escalation or can be explained. Keep useful indicators with their context, and reassess stale domains and IP addresses as infrastructure changes."
+    }
+  ],
+  "questions": [
+    {
+      "id": "w14-d1",
+      "kind": "diagnostic",
+      "concepts": ["ioc-sources"],
+      "marks": 3,
+      "prompt": "What is the difference between a malware artefact and an indicator of compromise? What decides how useful an indicator is?",
+      "scheme": [
+        { "point": "An artefact is a trace that can be examined", "marks": 1, "source": "slides p.195" },
+        { "point": "An IoC is a trace or pattern that defenders use to look for suspected compromise", "marks": 1, "source": "slides p.195" },
+        { "point": "An indicator's value depends on context and corroboration", "marks": 1, "source": "slides p.195" }
+      ],
+      "modelAnswer": "A malware artefact is any trace that can be examined, such as a file, a registry value or a log entry. An indicator of compromise is a trace or pattern that defenders use to look for suspected compromise elsewhere, such as a hash, a domain or a scheduled-task name. An indicator's value isn't fixed: it depends on context (where and when it was seen, and what surrounded it) and on corroboration from other evidence.",
+      "mistakes": [
+        "Treating any IoC match as proof of compromise. The slides say 'suspected'."
+      ]
+    },
+    {
+      "id": "w14-d2",
+      "kind": "diagnostic",
+      "concepts": ["ioc-correlate"],
+      "marks": 3,
+      "prompt": "An analyst finds a file called 'svchelper.exe' in an unusual folder. Why is the filename on its own weak evidence, and what would make it stronger?",
+      "scheme": [
+        { "point": "A filename on its own is less informative than a timeline", "marks": 1, "source": "slides p.197" },
+        { "point": "The file followed by related process creation and network events would make it stronger", "marks": 1, "source": "slides p.197" },
+        { "point": "Considers legitimate explanations: compare with known software, expected behaviour and other telemetry", "marks": 1, "source": "slides p.197" },
+        { "point": "Hash, path and signed-publisher information help interpret where the file came from", "marks": 1, "source": "slides p.196" }
+      ],
+      "modelAnswer": "Anyone can name a file anything, and an unusual path can come from an approved application, so a filename alone proves little. It becomes stronger evidence as part of a timeline: the file appears, then a process starts from it, then the host makes network connections. Hash, path and signed-publisher details help show where the file came from. Before deciding, compare it with known software, expected behaviour and other telemetry for a legitimate explanation.",
+      "mistakes": [
+        "Concluding 'malware' because the name imitates a Windows file. That is a reason to investigate, not a verdict."
+      ]
+    },
+    {
+      "id": "w14-d3",
+      "kind": "diagnostic",
+      "concepts": ["ioc-workflow"],
+      "marks": 3,
+      "prompt": "Why do domain and IP-address indicators need to be reassessed over time?",
+      "scheme": [
+        { "point": "Infrastructure changes, so a domain or address used by an attacker may later be used by someone else", "marks": 1, "source": "slides p.198" },
+        { "point": "Shared infrastructure and routine services can produce similar network records, which leads to false matches", "marks": 1, "source": "slides p.196" },
+        { "point": "Keep useful indicators with their context, and reassess or retire stale ones", "marks": 1, "source": "slides p.198" }
+      ],
+      "modelAnswer": "Attackers' infrastructure changes: domains expire and addresses are reassigned, so an indicator that was meaningful last year may now point to something harmless. Shared infrastructure and routine services can also produce network records that look like the indicator. So indicators are kept together with their context (where they came from and when), and stale domains and IPs are reassessed rather than alerted on forever.",
+      "mistakes": [
+        "Assuming an IoC list is permanent."
+      ]
+    },
+    {
+      "id": "w14-s1",
+      "kind": "short",
+      "tool": "choose-tool",
+      "concepts": ["ioc-sources"],
+      "marks": 5,
+      "prompt": "An analyst has the SHA-256 hash of a malware sample. Explain what searching for that hash can and can't tell them, and when a broader signature such as a YARA rule would be the better tool.",
+      "scheme": [
+        { "point": "A hash identifies a known file exactly, one specific version", "marks": 1, "source": "slides pp.141, 196" },
+        { "point": "It misses variants: changed, polymorphic or metamorphic samples have different hashes", "marks": 1, "source": "slides p.141" },
+        { "point": "A match shows the bytes are the same, but not who put the file there, when, or why", "marks": 1, "source": "slides p.68" },
+        { "point": "Broader signatures match characteristic content across related samples", "marks": 1, "source": "slides p.145" },
+        { "point": "YARA matches patterns in files or memory, so it suits finding a family of variants", "marks": 1, "source": "slides p.199" },
+        { "point": "Trade-off: a broader rule needs testing against clean and similar files to control false positives", "marks": 1, "source": "slides p.201" }
+      ],
+      "modelAnswer": "A hash search is precise: it finds exact copies of that one known file. But it misses any variant. Polymorphic and metamorphic malware changes its form, and even one changed byte gives a different hash. A match also only shows the bytes are identical; it says nothing about who put the file there, when or why. To find related samples, a broader signature is better, such as a YARA rule matching distinctive strings, byte patterns or file structure in files or memory. That breadth costs precision, though, so the rule must be tested against clean and similar files to keep false positives down.",
+      "mistakes": [
+        "Confusing a malware signature with a publisher's digital signature. They are different things."
+      ]
+    },
+    {
+      "id": "w14-s2",
+      "kind": "short",
+      "concepts": ["ioc-sources"],
+      "marks": 6,
+      "prompt": "Name the three common sources of indicators. For each, give an example and one limitation or caution.",
+      "scheme": [
+        { "point": "Files and hashes, for example a hash, path, filename or signed publisher", "marks": 1, "source": "slides p.196" },
+        { "point": "Limitation: a hash matches one exact file, and a name or path alone is weak", "marks": 1, "source": "slides pp.141, 197" },
+        { "point": "Host activity, for example process creation, service configuration or scheduled tasks (showing execution and persistence)", "marks": 1, "source": "slides p.196" },
+        { "point": "Caution: record the host, user and time; an approved application can also create tasks", "marks": 1, "source": "slides pp.196–197" },
+        { "point": "Network activity, for example DNS lookups or connection logs", "marks": 1, "source": "slides p.196" },
+        { "point": "Limitation: shared infrastructure and routine services can produce similar records", "marks": 1, "source": "slides p.196" }
+      ],
+      "modelAnswer": "Files and hashes: a hash identifies a known file exactly, and its path, name and signed publisher help explain where it came from. But a hash only matches that exact file, and a name alone means little. Host activity: process creation, service configuration and scheduled tasks can show that something ran and set itself up to persist. Record the host, user and time, and remember that approved software also creates tasks. Network activity: DNS lookups and connection logs show when a host contacted an address or domain, but shared infrastructure and routine services produce similar records.",
+      "mistakes": [
+        "Giving examples without the caution. The question asks for both."
+      ]
+    },
+    {
+      "id": "w14-s3",
+      "kind": "short",
+      "concepts": ["ioc-correlate", "ioc-workflow"],
+      "marks": 4,
+      "prompt": "What should be recorded alongside an indicator, and why does this matter later?",
+      "scheme": [
+        { "point": "The source of the indicator", "marks": 1, "source": "slides p.197" },
+        { "point": "The collection time", "marks": 1, "source": "slides p.197" },
+        { "point": "The available context", "marks": 1, "source": "slides p.197" },
+        { "point": "The reasons for the confidence assigned", "marks": 1, "source": "slides p.197" },
+        { "point": "Why: so others can judge its reliability, and stale indicators can be reassessed as infrastructure changes", "marks": 1, "source": "slides p.198" }
+      ],
+      "modelAnswer": "Record where the indicator came from, when it was collected, what context surrounded it, and why you assigned the confidence you did. Later, another analyst, or you months on, can then judge whether a new match is meaningful, and decide whether the indicator has gone stale and should be reassessed. An indicator stripped of its context turns into an alert nobody can interpret.",
+      "mistakes": [
+        "Recording only the value (for example, the IP address) with no source or date."
+      ]
+    },
+    {
+      "id": "w14-x1",
+      "kind": "scenario",
+      "tool": "read-output",
+      "concepts": ["ioc-sources", "ioc-correlate", "ioc-workflow"],
+      "title": "Harbour Accountants: reading a timeline",
+      "case": "Harbour Accountants' IT provider has collected these records from two workstations. All times are UTC on the same day.",
+      "exhibit": {
+        "caption": "Collected records",
+        "lines": [
+          "09:01:48  WS-07  user ahayes  Email attachment opened: Invoice_0412.docm (WINWORD.EXE)",
+          "09:02:11  WS-07  user ahayes  File created: C:\\Users\\ahayes\\AppData\\Roaming\\upd\\svcupd.exe   (unsigned)",
+          "09:02:40  WS-07  user ahayes  Process started: svcupd.exe   parent: WINWORD.EXE",
+          "09:03:05  WS-07               DNS lookup: cdn-update-check.example",
+          "09:03:06  WS-07               Connection: 203.0.113.45:443",
+          "09:05:12  WS-07  user ahayes  Scheduled task created: \"UpdateCheck\" -> ...\\Roaming\\upd\\svcupd.exe, at logon",
+          "11:40:00  WS-12  user cdoyle  Scheduled task created: \"UpdateCheck\" -> C:\\Program Files\\LedgerPro\\update.exe   (signed: LedgerPro Ltd)"
+        ]
+      },
+      "marks": 18,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Interpret the WS-07 records. Say what each group of records shows, and what the sequence together suggests.",
+          "marks": 6,
+          "scheme": [
+            { "point": "A macro-enabled document opened from email: a likely delivery route", "marks": 1, "source": "slides p.142" },
+            { "point": "An unsigned executable was created in a user profile folder: a file artefact worth hashing and examining", "marks": 1, "source": "slides p.196" },
+            { "point": "Word started the new executable: evidence of execution", "marks": 1, "source": "slides p.196" },
+            { "point": "A DNS lookup and connection shortly afterwards: network activity from the host", "marks": 1, "source": "slides p.196" },
+            { "point": "A scheduled task at logon pointing to the same file: persistence", "marks": 1, "source": "slides pp.76, 196" },
+            { "point": "Together, the sequence (file, then process, then network, then persistence) is far stronger than any single record", "marks": 1, "source": "slides p.197" }
+          ],
+          "modelAnswer": "At 09:01 a macro-enabled invoice document was opened in Word, a common delivery route. Twenty seconds later an unsigned executable appeared in the user's AppData folder, and Word itself started it: evidence of execution. Within a minute the host looked up a domain and connected out on port 443, which is network activity linked to the new process. At 09:05 a scheduled task was created to run the same file at every logon, which is persistence. Any one of these alone might have an innocent explanation, but the sequence of file, execution, network and persistence on one host, for one user, in four minutes, strongly suggests compromise and needs escalating."
+        },
+        {
+          "label": "b",
+          "prompt": "WS-12 also has a scheduled task called \"UpdateCheck\". Is this evidence that WS-12 is compromised too? Explain.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Not on its own: a matching task name isn't enough, so consider legitimate explanations", "marks": 1, "source": "slides p.197" },
+            { "point": "It points to a different path, in Program Files", "marks": 1, "source": "slides p.196" },
+            { "point": "The file is signed by a known vendor, which suggests an approved application", "marks": 1, "source": "slides p.196" },
+            { "point": "Check it against known software and expected behaviour, and look for related process and network events on WS-12", "marks": 1, "source": "slides p.197" }
+          ],
+          "modelAnswer": "Not by itself. The task name matches, but it points to a different file, in Program Files, signed by LedgerPro Ltd, which looks like an approved accounting package's updater. The slides warn that scheduled tasks and unusual paths can come from approved applications. Compare it with the known software list and how LedgerPro normally behaves, and check WS-12's process and network records around 11:40. Until then, record it as 'probably legitimate, not yet confirmed'."
+        },
+        {
+          "label": "c",
+          "prompt": "What do these records not prove?",
+          "marks": 3,
+          "scheme": [
+            { "point": "Who is behind it, or why: records support a sequence but not attribution", "marks": 1, "source": "slides pp.68, 79" },
+            { "point": "That the domain or IP is malicious in itself: shared infrastructure can produce similar records", "marks": 1, "source": "slides p.196" },
+            { "point": "That nothing else happened: records may be missing or limited by retention", "marks": 1, "source": "slides p.198" },
+            { "point": "Whether any data was taken: a connection isn't evidence of what was sent", "marks": 1, "source": "slides p.196" }
+          ],
+          "modelAnswer": "They don't prove who is behind the activity or why. They don't prove that 203.0.113.45 is malicious in itself, since shared hosting and routine services can produce similar connections. They don't show what, if anything, was sent over the connection. And they may be incomplete: other hosts or earlier events may be missing because of gaps in logging or retention limits."
+        },
+        {
+          "label": "d",
+          "prompt": "Describe the next steps, turning these findings into a detection workflow.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Search the available telemetry for the hash, path, domain, IP and task across other hosts and dates", "marks": 1, "source": "slides p.198" },
+            { "point": "Allow for missing records and retention limits when interpreting 'no sightings'", "marks": 1, "source": "slides p.198" },
+            { "point": "Validate each hit in context and document whether it warrants escalation or can be explained", "marks": 1, "source": "slides p.198" },
+            { "point": "Record each indicator's source, collection time, context and the reasons for confidence", "marks": 1, "source": "slides p.197" },
+            { "point": "Keep the useful indicators with their context, and plan to reassess the domain and IP later", "marks": 1, "source": "slides p.198" }
+          ],
+          "modelAnswer": "Turn the WS-07 traces into indicators: the file's hash and path, the 'UpdateCheck' task pointing into AppData, the domain and the IP. Record for each where it came from, when it was collected and how confident you are. Search the available telemetry for these across all hosts and recent dates, remembering that missing records or short retention can hide sightings, so 'no hits' doesn't prove 'not there'. Look at each hit's surrounding events and document whether it needs escalating or has an explanation. Keep the useful indicators with their context, and reassess the domain and IP later, because infrastructure changes."
+        }
+      ],
+      "mistakes": [
+        "Declaring WS-12 compromised because the task name matches.",
+        "Saying the timeline proves who the attacker is."
+      ]
+    },
+    {
+      "id": "w14-x2",
+      "kind": "scenario",
+      "concepts": ["ioc-workflow", "ioc-correlate"],
+      "title": "An old indicator list",
+      "case": "A secondary school's IT team receives a spreadsheet of 40 IP addresses and domains labelled 'ransomware IoCs'. It is two years old, and nobody knows where it originally came from. The team plans to block all 40 at the firewall and raise a high-priority alert whenever any of them appears in the logs.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Evaluate the plan.",
+          "marks": 5,
+          "scheme": [
+            { "point": "An indicator's value depends on context and corroboration, and this list has neither", "marks": 1, "source": "slides p.195" },
+            { "point": "Its unknown source means its reliability can't be judged (no provenance)", "marks": 1, "source": "slides p.197" },
+            { "point": "Two-year-old domains and IPs may be stale: infrastructure changes", "marks": 1, "source": "slides p.198" },
+            { "point": "Shared infrastructure and routine services can match, causing false alerts or blocked legitimate services", "marks": 1, "source": "slides p.196" },
+            { "point": "Treating every hit as high priority skips validating alerts in context", "marks": 1, "source": "slides p.198" }
+          ],
+          "modelAnswer": "The plan treats the list as more reliable than it is. An indicator's value depends on context and corroboration, and this list has neither: nobody knows its source, when it was collected, or why it was considered malicious. After two years, many of the domains and addresses may have changed hands, and some may now be shared hosting or routine services. Blocking them could break legitimate services, and high-priority alerts on every match would bury real alerts in noise. Each match should be validated in context, not escalated automatically."
+        },
+        {
+          "label": "b",
+          "prompt": "Describe a better way to use the list.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Try to establish where the list came from and when it was collected", "marks": 1, "source": "slides p.197" },
+            { "point": "Reassess each domain and IP against its current status", "marks": 1, "source": "slides p.198" },
+            { "point": "Search past telemetry for sightings across hosts and dates, allowing for retention limits", "marks": 1, "source": "slides p.198" },
+            { "point": "Validate each sighting in context (surrounding process and file events) and document whether to escalate or explain it", "marks": 1, "source": "slides p.198" },
+            { "point": "Keep only the useful indicators, each with its context and a confidence level", "marks": 1, "source": "slides pp.197–198" }
+          ],
+          "modelAnswer": "First, try to find out where the list came from and when it was collected, and reassess each entry against its current status. Then use it as a search, not a blocklist: look through the available logs for past sightings across hosts and dates, remembering the logs may not go back far enough. Each sighting is checked against the surrounding process and file events, and the team documents whether it needs escalating or has an innocent explanation. Entries that still look meaningful are kept with their source, date, context and a confidence level. The rest are dropped or marked low confidence."
+        },
+        {
+          "label": "c",
+          "prompt": "A log search finds one school laptop contacted a domain on the list last month. What would make this more or less concerning?",
+          "marks": 5,
+          "scheme": [
+            { "point": "More concerning: an unfamiliar file plus related process events around the same time (a timeline)", "marks": 1, "source": "slides p.197" },
+            { "point": "More concerning: signs of persistence such as a new scheduled task or service", "marks": 1, "source": "slides p.196" },
+            { "point": "Less concerning: the domain now belongs to shared infrastructure or a routine service", "marks": 1, "source": "slides p.196" },
+            { "point": "Less concerning: a legitimate explanation matches known software and expected behaviour", "marks": 1, "source": "slides p.197" },
+            { "point": "Record the host, user and time, and the confidence with reasons", "marks": 1, "source": "slides pp.196–197" }
+          ],
+          "modelAnswer": "On its own, one DNS lookup to a two-year-old indicator is weak. It is more concerning if the timeline shows an unfamiliar file appearing and a new process starting just before the lookup, or a new scheduled task or service afterwards (persistence). It is less concerning if the domain now resolves to shared hosting or a routine service, or if the contact fits known software behaving as expected. Either way, record the laptop, user and time, and the confidence level with the reasons for it."
+        }
+      ],
+      "mistakes": [
+        "Treating a 'ransomware IoCs' label as evidence. Ask where it came from."
+      ]
+    }
+  ]
+}

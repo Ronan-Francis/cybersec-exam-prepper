@@ -1,0 +1,17 @@
+[
+  "written/01-foundations.json",
+  "written/02-threat-modelling.json",
+  "written/03-data-hiding.json",
+  "written/04-owasp-top-10.json",
+  "written/05-signals.json",
+  "written/06-ntfs.json",
+  "written/07-disclosure.json",
+  "written/08-malware.json",
+  "written/09-authentication.json",
+  "written/10-cookies.json",
+  "written/11-sql-injection.json",
+  "written/12-command-injection.json",
+  "written/13-penetration-testing.json",
+  "written/14-indicators-of-compromise.json",
+  "written/15-yara-rules.json"
+]

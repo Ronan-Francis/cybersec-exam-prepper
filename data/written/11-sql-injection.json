@@ -1,0 +1,286 @@
+{
+  "chapter": 11,
+  "name": "SQL injection",
+  "slides": "pp. 183–186",
+  "concepts": [
+    {
+      "id": "sqli-separation",
+      "name": "Keeping SQL and data apart",
+      "summary": "SQL injection happens when application data is allowed to change the database instructions. Keep the SQL in a fixed statement and pass every value (names, search terms, IDs) as a separate parameter through the database driver, so the driver treats it as data."
+    },
+    {
+      "id": "sqli-structure",
+      "name": "Sort orders, ORMs and raw SQL",
+      "summary": "Parameters carry values, not column names or SQL keywords. Map a user's choice such as a sort order to a fixed option in the program. An ORM parameterises ordinary queries, but raw SQL, custom filters and reporting code still need checking for places that build query text."
+    },
+    {
+      "id": "sqli-boundary",
+      "name": "Limiting damage at the database",
+      "summary": "Validate business rules (an impossible date range, an unsupported filter) but keep binding values afterwards. Give each service a database account limited to the data it needs, with schema changes and admin work under separate accounts. On failure, show a short error and log a correlation ID without credentials or sensitive data."
+    },
+    {
+      "id": "sqli-testing",
+      "name": "Testing an injection fix",
+      "summary": "Test with ordinary data such as the surname O'Connor, check that an unsupported sort option is rejected or mapped to the documented default, check that results stay within the user's authorised records, and test that the data-access layer sends the fixed query and each value separately."
+    }
+  ],
+  "questions": [
+    {
+      "id": "w11-d1",
+      "kind": "diagnostic",
+      "concepts": ["sqli-separation"],
+      "marks": 3,
+      "prompt": "In your own words, what is SQL injection, and what is the main defence against it?",
+      "scheme": [
+        { "point": "Says SQL injection is a failure to keep application data separate from database instructions, so data ends up changing what the query does", "marks": 1, "source": "slides p.183" },
+        { "point": "Main defence: keep the SQL in a fixed statement", "marks": 1, "source": "slides p.184" },
+        { "point": "Pass each value (name, search term, ID) as a separate parameter bound through the database driver, which treats it as data", "marks": 1, "source": "slides p.184" },
+        { "point": "Gives a real example: attackers used a SQL injection flaw in MOVEit Transfer (2023) and installed a web shell", "marks": 1, "source": "slides p.59", "extraCredit": true }
+      ],
+      "modelAnswer": "SQL injection is a failure to keep application data separate from database instructions. When an application builds query text out of user input, that input can change what the query does rather than just being a value it looks up. The main defence is to keep the separation every time the application talks to the database: write the SQL as a fixed statement and pass names, search terms and IDs as separate parameters through the database driver, which treats each parameter as data.",
+      "mistakes": [
+        "Saying the defence is to remove or escape quotes. The slides' answer is parameter binding, and a fix that strips punctuation breaks ordinary searches such as O'Connor.",
+        "Describing an attack without saying what the underlying failure is: data crossing into instructions."
+      ]
+    },
+    {
+      "id": "w11-d2",
+      "kind": "diagnostic",
+      "concepts": ["sqli-structure"],
+      "marks": 3,
+      "prompt": "A page lets users choose which column to sort results by. Why can't the chosen column simply be passed as a query parameter, and what should the code do instead?",
+      "scheme": [
+        { "point": "Value parameters generally can't stand in for identifiers (such as column names) or SQL keywords (such as the sort direction)", "marks": 1, "source": "slides p.184" },
+        { "point": "Map the user's choice to a fixed column or direction chosen in the program", "marks": 1, "source": "slides p.184" },
+        { "point": "Reject an unsupported choice or map it to the documented default", "marks": 1, "source": "slides p.186" }
+      ],
+      "modelAnswer": "Parameters carry values, and value parameters generally can't stand in for identifiers such as a column name or SQL keywords such as ASC and DESC. So the sort choice is a structural choice, not a value. The program should map the user's choice to one of a fixed set of columns and directions written in the code (for example 'newest' maps to ORDER BY created_at DESC). Anything that isn't on the list is rejected or mapped to the documented default, so user input never becomes part of the query text.",
+      "mistakes": [
+        "Pasting the user's column name into the query 'because it came from a dropdown'. The browser can send any value, not just the dropdown's options."
+      ]
+    },
+    {
+      "id": "w11-d3",
+      "kind": "diagnostic",
+      "concepts": ["sqli-boundary"],
+      "marks": 4,
+      "prompt": "Even with parameter binding in place, the slides describe ways to reduce exposure at the database boundary. Describe two of them and explain what each one achieves.",
+      "scheme": [
+        { "point": "Scope the application's database account: for example, a read-only reporting service gets read access to only the data it needs", "marks": 1, "source": "slides p.185" },
+        { "point": "Explains that this limits what any flaw in that service can reach or change", "marks": 1, "source": "slides p.185" },
+        { "point": "Keep schema changes and administrative access under separate accounts", "marks": 1, "source": "slides p.185" },
+        { "point": "Handle failures safely: return a concise error to the user", "marks": 1, "source": "slides p.185" },
+        { "point": "Log a correlation ID and enough diagnostic context for authorised staff, leaving out credentials and sensitive data", "marks": 1, "source": "slides p.185" },
+        { "point": "Explains why: a database exception shown to the user can reveal table names, query structure and data fragments", "marks": 1, "source": "slides p.120" },
+        { "point": "Validate business rules in the application (reject an impossible date range or unsupported filter), then still bind the values", "marks": 1, "source": "slides p.185" }
+      ],
+      "modelAnswer": "First, scope the application's database account. A read-only reporting service should get read access to only the data it needs, and schema changes and admin access should sit under separate accounts. If an injection flaw is ever found in that service, it can only reach what the account allows. Second, handle failures safely. The user gets a concise error, while the log records a correlation ID and enough context for authorised staff to investigate, without credentials or sensitive data. This matters because a raw database exception can show an attacker table names and the query's structure.",
+      "mistakes": [
+        "Treating input validation as a replacement for binding. Validation checks business rules; values are still bound afterwards."
+      ]
+    },
+    {
+      "id": "w11-d4",
+      "kind": "diagnostic",
+      "concepts": ["sqli-testing"],
+      "marks": 3,
+      "prompt": "You've fixed an injection flaw in a customer search. Describe three tests that would show the fix works without breaking normal use.",
+      "scheme": [
+        { "point": "Search for an ordinary name with punctuation, such as O'Connor, and check it returns the intended matches with the punctuation preserved", "marks": 1, "source": "slides p.186" },
+        { "point": "Check that an unsupported sort option is rejected or mapped to the documented default", "marks": 1, "source": "slides p.186" },
+        { "point": "Check that results stay within the signed-in user's authorised records", "marks": 1, "source": "slides p.186" },
+        { "point": "Test the data-access layer: the driver receives the fixed query and each value separately", "marks": 1, "source": "slides p.186" },
+        { "point": "Cover search, updates and reports, so a later refactor can't silently bring back unsafe query building", "marks": 1, "source": "slides p.186" }
+      ],
+      "modelAnswer": "1) Search for a realistic surname such as O'Connor: it should return the right customers with the apostrophe preserved, which shows the input is being handled as data. 2) Send an unsupported sort option and check that it's rejected or mapped to the documented default. 3) Test the data-access layer directly to confirm the driver receives the fixed query and each value separately, across search, updates and reports, so a later refactor can't quietly reintroduce string building. Also check that results stay within the signed-in user's own authorised records.",
+      "mistakes": [
+        "Only testing with attack strings. The slides start from ordinary use cases: a fix that breaks O'Connor isn't a good fix."
+      ]
+    },
+    {
+      "id": "w11-s1",
+      "kind": "short",
+      "tool": "code-fix",
+      "concepts": ["sqli-separation", "sqli-testing"],
+      "marks": 6,
+      "prompt": "A clinic's reception system uses the function below. Receptionists report that searching for 'O'Connor' causes an error. Explain what is wrong with the function, and rewrite it safely. Use any language or pseudocode; exact syntax is not marked.",
+      "exhibit": {
+        "caption": "Patient search (Python-style)",
+        "lines": [
+          "def find_patients(surname):",
+          "    sql = \"SELECT id, name, dob FROM patients WHERE surname = '\" + surname + \"'\"",
+          "    return db.execute(sql)"
+        ]
+      },
+      "scheme": [
+        { "point": "Identifies that the function builds the query text by joining the user's input into the SQL string", "marks": 1, "source": "slides p.184" },
+        { "point": "Explains that the input can therefore change the query's structure instead of being treated as data", "marks": 1, "source": "slides p.183" },
+        { "point": "Explains the O'Connor error: the apostrophe is read as part of the SQL (it ends the quoted value early), which shows data is being treated as instructions", "marks": 1, "source": "slides p.186" },
+        { "point": "Rewrite uses a fixed SQL statement with a placeholder for the surname", "marks": 1, "source": "slides p.184" },
+        { "point": "Rewrite passes the surname to the driver as a separate parameter", "marks": 1, "source": "slides p.184" },
+        { "point": "Doesn't 'fix' it by stripping or blocking apostrophes; O'Connor must still match with the punctuation preserved", "marks": 1, "source": "slides p.186" }
+      ],
+      "modelAnswer": "The function builds query text by joining the surname straight into the SQL string, so whatever the user types becomes part of the SQL. The O'Connor error is the giveaway: the apostrophe is read as SQL and ends the quoted value early, so ordinary data is changing the query's structure. Someone could type input deliberately to change what the query does. The fix keeps the SQL in a fixed statement with a placeholder and passes the surname separately to the driver, which treats it as data. Punctuation is preserved, so O'Connor now matches correctly. Removing apostrophes would be the wrong fix.",
+      "modelCode": {
+        "caption": "Safe version (placeholder style varies by driver: ?, %s or :name)",
+        "lines": [
+          "def find_patients(surname):",
+          "    sql = \"SELECT id, name, dob FROM patients WHERE surname = ?\"",
+          "    return db.execute(sql, (surname,))"
+        ]
+      },
+      "mistakes": [
+        "Putting the placeholder inside quotes ('?'). The driver adds whatever quoting it needs.",
+        "Building the string with an f-string or format(). That is still string building."
+      ]
+    },
+    {
+      "id": "w11-s2",
+      "kind": "short",
+      "concepts": ["sqli-structure", "sqli-testing"],
+      "marks": 4,
+      "prompt": "A developer says: \"We use an ORM, so we can't have SQL injection.\" Explain why this isn't enough, and what the team should do.",
+      "scheme": [
+        { "point": "Agrees that an ORM can handle parameters for ordinary queries", "marks": 1, "source": "slides p.184" },
+        { "point": "Points out that raw SQL in the same application can still build query text", "marks": 1, "source": "slides p.184" },
+        { "point": "Names custom filters or reporting code as other places where query text gets built", "marks": 1, "source": "slides p.184" },
+        { "point": "Says every query path needs reviewing, not just the ORM ones", "marks": 1, "source": "slides p.184" },
+        { "point": "Adds data-access tests covering search, updates and reports, so a later refactor can't silently introduce unsafe query building", "marks": 1, "source": "slides p.186" }
+      ],
+      "modelAnswer": "An ORM does handle parameters for ordinary queries, so most routine lookups are safe. But applications usually have other query paths too: raw SQL written for performance, custom filters, and reporting code. Any of these can build query text from input. The team should review each query path, not just the ones that go through the ORM, and add data-access tests that confirm the driver receives a fixed query and separate values for search, updates and reports. That way a later refactor can't quietly reintroduce the problem.",
+      "mistakes": [
+        "Saying ORMs are unsafe. The point is that they cover ordinary queries, not every path."
+      ]
+    },
+    {
+      "id": "w11-s3",
+      "kind": "short",
+      "concepts": ["sqli-boundary", "sqli-separation"],
+      "marks": 3,
+      "prompt": "A booking report checks that the start date is before the end date before it runs a query. A developer suggests that, since the dates are now validated, they can be added to the SQL string directly. Evaluate this suggestion.",
+      "scheme": [
+        { "point": "Validation checks business rules, such as rejecting an impossible date range or an unsupported filter", "marks": 1, "source": "slides p.185" },
+        { "point": "Validation is not the injection defence: values should still be bound after validation", "marks": 1, "source": "slides p.185" },
+        { "point": "The separation between data and instructions has to be preserved every time the application talks to the database", "marks": 1, "source": "slides p.183" },
+        { "point": "Links to layered defence: validation and binding are separate controls that back each other up, because one may fail", "marks": 1, "source": "slides p.16", "extraCredit": true }
+      ],
+      "modelAnswer": "The suggestion is wrong. Validation and binding do different jobs. Validation enforces business rules, such as rejecting an impossible date range or an unsupported filter. Binding is what keeps the dates as data rather than SQL. The slides say to continue binding values after validation, because the separation between data and instructions has to be preserved every time the application talks to the database. Keeping both is defence in depth: if the validation has a gap, the binding still holds.",
+      "mistakes": [
+        "Agreeing because 'dates can't contain anything dangerous'. Validation can be incomplete, and it can change later."
+      ]
+    },
+    {
+      "id": "w11-x1",
+      "kind": "scenario",
+      "concepts": ["sqli-structure", "sqli-boundary", "sqli-testing"],
+      "title": "Riverside GP clinic appointment system",
+      "case": "Riverside GP clinic has an appointment system with these features:\n\n• Receptionists search for patients by surname. The search uses bound parameters.\n• A dropdown lets staff sort results by surname, date of birth or next appointment. The chosen column name is added to the end of the query as ORDER BY <choice>.\n• A nightly reporting service builds statistics. It connects to the database with the same administrator account used to apply schema changes.\n• When a query fails, the page shows the full database error, including the SQL text and the connection string.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Identify the security problems in this design and explain why each one matters. Say whether any part of it is already handled well.",
+          "marks": 8,
+          "scheme": [
+            { "point": "Recognises that the surname search is already safe, because its values are bound", "marks": 1, "source": "slides p.184" },
+            { "point": "The sort choice is put into the query text, so user input can change the query's structure", "marks": 1, "source": "slides p.184" },
+            { "point": "Notes that the dropdown doesn't protect it: the request can carry any value", "marks": 1, "source": "slides p.184" },
+            { "point": "The reporting service uses an administrator account", "marks": 1, "source": "slides p.185" },
+            { "point": "So a flaw in the reporting service could read or change far more than it needs, including the schema", "marks": 1, "source": "slides p.185" },
+            { "point": "Using the same account for reports and schema changes mixes jobs that should have separate accounts", "marks": 1, "source": "slides p.185" },
+            { "point": "Showing the full database error discloses query structure and table names", "marks": 1, "source": "slides p.120" },
+            { "point": "The connection string can expose credentials to anyone who triggers an error", "marks": 1, "source": "slides p.185" }
+          ],
+          "modelAnswer": "The surname search is fine, because its values are bound. The sort is not: the chosen column name is added to the query text, so whatever the request sends becomes part of the SQL. The dropdown doesn't help, because a request can carry any value. The reporting service runs as the administrator account that also applies schema changes. A flaw in the reporting code could then read or change anything, schema included, when it only needs to read some data. Finally, showing the full database error tells an attacker the table names and query structure, and the connection string may expose database credentials."
+        },
+        {
+          "label": "b",
+          "prompt": "Propose a fix for each problem you identified.",
+          "marks": 8,
+          "scheme": [
+            { "point": "Map each sort option to a fixed column and direction defined in the code", "marks": 1, "source": "slides p.184" },
+            { "point": "Reject an unknown sort option or map it to the documented default", "marks": 1, "source": "slides p.186" },
+            { "point": "Give the reporting service its own account", "marks": 1, "source": "slides p.185" },
+            { "point": "That account has read access to only the data the reports need", "marks": 1, "source": "slides p.185" },
+            { "point": "Keep schema changes and admin access under a separate account", "marks": 1, "source": "slides p.185" },
+            { "point": "Show the user a concise error, for example with an opaque reference", "marks": 1, "source": "slides pp.121, 185" },
+            { "point": "Log a correlation ID with diagnostic context, visible only to authorised staff", "marks": 1, "source": "slides p.185" },
+            { "point": "Logs leave out credentials and sensitive data", "marks": 1, "source": "slides p.185" },
+            { "point": "Review the reporting code and any raw SQL for other places that build query text", "marks": 1, "source": "slides p.184" }
+          ],
+          "modelAnswer": "Sort: map 'surname', 'date of birth' and 'next appointment' to fixed ORDER BY clauses in the code, and reject anything else or fall back to the documented default. Reporting: create a reporting account with read access to only the tables the statistics need, and keep schema changes under a separate administrator account. Also review the reporting code and raw SQL for other places that build query text. Errors: show staff a short message with a reference such as 'Reference: R7Q2', and log the correlation ID with diagnostic context for authorised staff, without the connection string, credentials or patient data."
+        },
+        {
+          "label": "c",
+          "prompt": "Describe how you would test that the fixes work without breaking normal use.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Search for O'Connor and check it returns the intended patients with the punctuation preserved", "marks": 1, "source": "slides p.186" },
+            { "point": "Send an unsupported sort value and check it is rejected or mapped to the default", "marks": 1, "source": "slides p.186" },
+            { "point": "Check that results stay within the records the signed-in user is authorised to see", "marks": 1, "source": "slides p.186" },
+            { "point": "Data-access tests confirm the driver gets the fixed query and separate values, covering search, updates and reports", "marks": 1, "source": "slides p.186" },
+            { "point": "Force a database failure and check the user sees the short message while the log holds the correlation ID without secrets", "marks": 1, "source": "slides p.185" }
+          ],
+          "modelAnswer": "Search for 'O'Connor' and confirm the right patients come back with the apostrophe intact. Send a sort value that isn't one of the three options and confirm it's rejected or defaulted. Check that a receptionist only sees records they're authorised for. Add data-access tests that confirm the driver receives the fixed query and each value separately, covering search, appointment updates and the reports. Finally, simulate a database failure: the screen should show the short message and reference, and the log should hold the matching correlation ID with no connection string."
+        }
+      ],
+      "mistakes": [
+        "Calling the surname search vulnerable. Read the scenario: it says the search binds its values. Exams reward spotting what is already fine.",
+        "Fixing the error disclosure by hiding all errors. Staff still need a reference, and investigators still need the log."
+      ]
+    },
+    {
+      "id": "w11-x2",
+      "kind": "scenario",
+      "concepts": ["sqli-separation", "sqli-boundary", "sqli-structure"],
+      "title": "From MOVEit to an in-house file transfer service",
+      "case": "In 2023, attackers used a SQL injection flaw in the MOVEit Transfer web application and installed a web shell on affected systems (CISA/FBI advisory AA23-158A, OWASP A05 Injection). Your organisation is now building its own small file transfer service, with a web front end, a database of transfers and users, and a reporting page for managers.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Using the OWASP A05 description of injection, explain what goes wrong in a SQL injection flaw in terms of data and instructions.",
+          "marks": 3,
+          "scheme": [
+            { "point": "Untrusted data crosses into an interpreter (here, the database)", "marks": 1, "source": "slides p.59" },
+            { "point": "It changes the meaning of the query", "marks": 1, "source": "slides p.59" },
+            { "point": "The root cause is not keeping application data separate from database instructions", "marks": 1, "source": "slides p.183" }
+          ],
+          "modelAnswer": "OWASP A05 describes injection as untrusted data crossing into an interpreter and changing the meaning of a query, command or page. In SQL injection the interpreter is the database: the application lets input become part of the SQL, so the input changes what the query does. The root failure is not keeping application data separate from database instructions."
+        },
+        {
+          "label": "b",
+          "prompt": "Explain how least-privilege database accounts and safe error handling could limit the impact of an injection flaw in the new service, if one were missed.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Each part of the service uses its own database account", "marks": 1, "source": "slides p.185" },
+            { "point": "For example, the reporting page gets read-only access to just the data it needs", "marks": 1, "source": "slides p.185" },
+            { "point": "Schema changes and admin access use separate accounts, so a flaw in the web front end can't change the schema", "marks": 1, "source": "slides p.185" },
+            { "point": "A flaw can then only reach what its account allows (layered defence: assume one control will fail)", "marks": 1, "source": "slides pp.16, 185" },
+            { "point": "Users get a concise error, so query structure and table names aren't revealed to someone probing for a flaw", "marks": 1, "source": "slides pp.120, 185" },
+            { "point": "Logs keep a correlation ID and context for authorised staff, so the probing can be investigated", "marks": 1, "source": "slides p.185" }
+          ],
+          "modelAnswer": "Defence in depth assumes one control will fail, so suppose an injection flaw slips through. If each component has its own scoped database account (the reporting page read-only on the tables it needs, the front end limited to its own operations, and schema changes under a separate admin account), the injected query can only do what that account allows. Safe error handling limits what an attacker learns while probing: they get a concise error, not table names or query structure. Meanwhile the log keeps a correlation ID and context so staff can investigate the attempts."
+        },
+        {
+          "label": "c",
+          "prompt": "Write a short review checklist (about six items) the team could use to check the new service's data access before release.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Every query uses a fixed statement with values bound as parameters", "marks": 1, "source": "slides p.184" },
+            { "point": "Structural choices (sort, filter type) are mapped to fixed options in code", "marks": 1, "source": "slides p.184" },
+            { "point": "Raw SQL, custom filters and reporting code are reviewed, not just ORM calls", "marks": 1, "source": "slides p.184" },
+            { "point": "Business rules are validated, and values are still bound afterwards", "marks": 1, "source": "slides p.185" },
+            { "point": "Database accounts are scoped per service, with admin and schema changes kept separate", "marks": 1, "source": "slides p.185" },
+            { "point": "Errors are concise for users, with correlation IDs and no secrets in the logs", "marks": 1, "source": "slides p.185" },
+            { "point": "Tests use ordinary data (O'Connor), unsupported options, authorised-record checks and data-access tests", "marks": 1, "source": "slides p.186" }
+          ],
+          "modelAnswer": "1) Every query is a fixed statement with values bound through the driver. 2) Sort and filter choices map to fixed options in code; anything else is rejected or defaulted. 3) Raw SQL, custom filters and reports have been reviewed for query building. 4) Business rules are validated, and values are still bound afterwards. 5) Each service has its own scoped database account, and admin and schema access are separate. 6) Users see concise errors, and logs hold correlation IDs without credentials. 7) Tests cover O'Connor-style data, unsupported options, results limited to authorised records, and data-access tests for search, updates and reports."
+        }
+      ],
+      "mistakes": [
+        "Inventing details about how MOVEit was attacked. The slides only say SQL injection was used and a web shell was installed; build your answer on the principle, not on guesses."
+      ]
+    }
+  ]
+}

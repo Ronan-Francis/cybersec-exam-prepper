@@ -1,0 +1,248 @@
+{
+  "chapter": 13,
+  "name": "Ethical hacking and the penetration-test process",
+  "slides": "pp. 191–194",
+  "concepts": [
+    {
+      "id": "pentest-rules",
+      "name": "Authorisation, scope and stop conditions",
+      "summary": "A penetration test is a commissioned assessment. Before it starts, record written authorisation (the system owner, the approved objectives and the named testers) and agree the scope: assets, testing window, permitted methods, exclusions and contacts. Also agree stop conditions, who can pause the test and how changes are approved."
+    },
+    {
+      "id": "pentest-evidence",
+      "name": "Collecting and handling evidence",
+      "summary": "Plan evidence handling (collection, access, secure transfer, retention, deletion) before any sensitive data turns up. Keep a dated record of each system, observation and check. Treat a scanner alert as a lead, and record what was confirmed and what is uncertain. Capture only enough to show impact, and escalate promptly if a stop condition is reached."
+    },
+    {
+      "id": "pentest-reporting",
+      "name": "Reporting, prioritising and retesting",
+      "summary": "Each finding states the affected asset, the observed condition, the evidence, the likely impact and the recommended fix. Prioritise in context: how important the asset is, who can reach it, and how much access or data is at risk. Close the loop by agreeing owners and dates, retesting within scope and recording what is resolved."
+    }
+  ],
+  "questions": [
+    {
+      "id": "w13-d1",
+      "kind": "diagnostic",
+      "concepts": ["pentest-rules"],
+      "marks": 4,
+      "prompt": "What separates a penetration test from an attack? Describe what must be agreed before testing starts.",
+      "scheme": [
+        { "point": "A penetration test is commissioned, with written authorisation", "marks": 1, "source": "slides p.191" },
+        { "point": "The authorisation identifies the system owner, the approved objectives and the named people allowed to test", "marks": 1, "source": "slides p.192" },
+        { "point": "Scope: the assets, testing window, permitted methods, exclusions and contacts", "marks": 1, "source": "slides p.192" },
+        { "point": "Stop conditions: who can pause the assessment and how changes are approved", "marks": 1, "source": "slides p.192" },
+        { "point": "An evidence-handling plan agreed in advance", "marks": 1, "source": "slides p.192" }
+      ],
+      "modelAnswer": "A penetration test is a commissioned assessment: the system owner has authorised it in writing and agreed its boundaries, and its purpose is evidence that helps fix problems. Before it starts, the written authorisation names the system owner, the approved objectives and the people allowed to test. The scope sets out the assets, the testing window, the permitted methods, the exclusions and the contacts. The team also agrees stop conditions, who can pause the test, how changes to scope are approved, and how evidence will be collected, accessed, transferred, kept and deleted.",
+      "mistakes": [
+        "Saying 'the client agreed' without saying what is agreed and that it is written down."
+      ]
+    },
+    {
+      "id": "w13-d2",
+      "kind": "diagnostic",
+      "concepts": ["pentest-evidence"],
+      "marks": 3,
+      "prompt": "An automated scanner reports a 'critical' vulnerability on a web server. Is this a finding yet? Explain what the tester should do.",
+      "scheme": [
+        { "point": "No: a scanner alert is a lead, not a conclusion", "marks": 1, "source": "slides p.193" },
+        { "point": "The tester checks it, then records what was confirmed, what is still uncertain and how those limits affect the finding", "marks": 1, "source": "slides p.193" },
+        { "point": "Keep a dated record of the system, the observation and the checks used to support the finding", "marks": 1, "source": "slides p.193" }
+      ],
+      "modelAnswer": "Not yet. A scanner alert is a lead, not a conclusion. The tester should check it against the agreed objectives and keep a dated record of the system, what was observed and which checks were used. The finding then states what was confirmed, what remains uncertain, and how that uncertainty affects how confident the finding is.",
+      "mistakes": [
+        "Pasting scanner output into the report as the findings."
+      ]
+    },
+    {
+      "id": "w13-d3",
+      "kind": "diagnostic",
+      "concepts": ["pentest-reporting"],
+      "marks": 5,
+      "prompt": "List the five things a penetration-test finding should state, so that the system owner can act on it.",
+      "scheme": [
+        { "point": "The affected asset", "marks": 1, "source": "slides p.194" },
+        { "point": "The observed condition", "marks": 1, "source": "slides p.194" },
+        { "point": "The evidence", "marks": 1, "source": "slides p.194" },
+        { "point": "The likely impact", "marks": 1, "source": "slides p.194" },
+        { "point": "The recommended fix", "marks": 1, "source": "slides p.194" }
+      ],
+      "modelAnswer": "The affected asset (which system), the observed condition (what is wrong), the evidence (what supports it), the likely impact (what could happen because of it) and the recommended fix (what the owner should change).",
+      "mistakes": [
+        "Leaving out the evidence. Without it the owner can't check the finding or retest it."
+      ]
+    },
+    {
+      "id": "w13-s1",
+      "kind": "short",
+      "concepts": ["pentest-evidence", "pentest-rules"],
+      "marks": 4,
+      "prompt": "Why should evidence handling be planned before a penetration test starts, rather than after sensitive data turns up?",
+      "scheme": [
+        { "point": "Testers may come across personal or confidential data during the work", "marks": 1, "source": "slides p.192" },
+        { "point": "The plan covers collection and access", "marks": 1, "source": "slides p.192" },
+        { "point": "The plan covers secure transfer", "marks": 1, "source": "slides p.192" },
+        { "point": "The plan covers retention and deletion", "marks": 1, "source": "slides p.192" },
+        { "point": "With a plan, testers capture just enough to show impact and minimise personal or confidential data, instead of deciding under pressure", "marks": 1, "source": "slides p.193" }
+      ],
+      "modelAnswer": "Testers can meet personal or confidential data at any point in an assessment, and a decision made in the moment tends to be a poor one. Agreeing beforehand how evidence will be collected, who can access it, how it is transferred securely, and how long it is kept before deletion means everyone knows the rules before the data appears. Testers then capture only enough to demonstrate impact and minimise sensitive data, and the client knows what will happen to anything that was copied.",
+      "mistakes": [
+        "Answering only 'because of GDPR'. The slides want the specific parts of the plan."
+      ]
+    },
+    {
+      "id": "w13-s2",
+      "kind": "short",
+      "concepts": ["pentest-reporting"],
+      "marks": 5,
+      "prompt": "A test produces two findings: (1) an outdated web server on a lab test machine that can only be reached from inside the lab network; (2) a customer-records API where any signed-in customer can read other customers' records by changing an ID. Which should be fixed first? Justify your answer using the slides' approach to prioritising.",
+      "scheme": [
+        { "point": "Prioritise in context rather than by labels alone", "marks": 1, "source": "slides p.194" },
+        { "point": "Considers how important each asset is", "marks": 1, "source": "slides p.194" },
+        { "point": "Considers who can reach it: any signed-in customer versus lab-network users only", "marks": 1, "source": "slides p.194" },
+        { "point": "Considers how much access or data is at risk: customer records versus a test machine", "marks": 1, "source": "slides p.194" },
+        { "point": "Concludes that the API should come first, and records assumptions and uncertainties (for example, what else is on the lab network)", "marks": 1, "source": "slides p.194" },
+        { "point": "Identifies finding 2 as a broken object-level access check (IDOR)", "marks": 1, "source": "slides p.177", "extraCredit": true }
+      ],
+      "modelAnswer": "The API should come first. The slides say to prioritise in context: how important the asset is, who can reach it, and how much access or data is at risk. The customer API holds personal data, any signed-in customer can reach it, and the flaw exposes other customers' records, which is a missing object-level access check. The lab server is outdated, but only people on the lab network can reach it, and it holds test data. The report should record the assumptions behind this ranking, such as that the lab network really is isolated, so the owner can revisit it if that turns out to be wrong.",
+      "mistakes": [
+        "Ranking by how 'technical' the flaw sounds. Reachability and data at risk decide priority."
+      ]
+    },
+    {
+      "id": "w13-s3",
+      "kind": "short",
+      "concepts": ["pentest-rules", "pentest-evidence"],
+      "marks": 3,
+      "prompt": "What is a stop condition in a penetration test? Give an example, and say what the tester should do when one is reached.",
+      "scheme": [
+        { "point": "A condition agreed in the scope beforehand, under which testing must stop or pause", "marks": 1, "source": "slides p.192" },
+        { "point": "Gives a reasonable example, such as finding unexpected personal data, a live service becoming unstable, or reaching a system outside scope", "marks": 1, "source": "slides p.192" },
+        { "point": "Escalate promptly to the agreed contact, who can pause the assessment and approve any change", "marks": 1, "source": "slides pp.192–193" }
+      ],
+      "modelAnswer": "A stop condition is a situation, agreed in the scope before testing starts, in which the tester must stop or pause. Examples include a production service starting to fail, or the tester reaching personal data or a system outside the agreed scope. When one is reached, the tester stops and escalates promptly to the named contact. The scope says who can pause the assessment and how any change, such as extending the scope, gets approved.",
+      "mistakes": [
+        "Saying the tester should 'use judgement and carry on carefully'. The point is that this decision was agreed in advance."
+      ]
+    },
+    {
+      "id": "w13-x1",
+      "kind": "scenario",
+      "concepts": ["pentest-rules", "pentest-evidence", "pentest-reporting"],
+      "title": "Lakeview University student portal test",
+      "case": "Lakeview University commissions a penetration test of its new student portal. Halfway through, the tester notices a misconfigured file share. It isn't on the agreed list of assets, and it holds folders of student records. The tester copies the whole folder to their laptop 'as evidence' and keeps testing the share. The final report has one line, 'Scanner found 14 issues: see attached export', followed by the raw scanner output.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Describe what should have been agreed and recorded before testing began.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Written authorisation from the system owner", "marks": 1, "source": "slides p.192" },
+            { "point": "The approved objectives and the named people allowed to test", "marks": 1, "source": "slides p.192" },
+            { "point": "Scope: the assets and the exclusions", "marks": 1, "source": "slides p.192" },
+            { "point": "The testing window and permitted methods", "marks": 1, "source": "slides p.192" },
+            { "point": "Contacts, stop conditions, who can pause, and how changes are approved", "marks": 1, "source": "slides p.192" },
+            { "point": "Evidence handling: collection, access, secure transfer, retention and deletion", "marks": 1, "source": "slides p.192" }
+          ],
+          "modelAnswer": "Written authorisation from the portal's owner, stating the objectives and naming the testers. A scope listing the assets (the portal and its supporting systems) and the exclusions, plus the testing window, the methods allowed and the contacts. Stop conditions, who can pause the test, and how scope changes get approved. And an evidence plan: what may be collected, who can access it, how it is transferred securely, how long it is kept and when it is deleted."
+        },
+        {
+          "label": "b",
+          "prompt": "Evaluate how the tester handled the file share, and say what they should have done.",
+          "marks": 7,
+          "scheme": [
+            { "point": "The share wasn't on the agreed asset list, so it was outside scope", "marks": 1, "source": "slides p.192" },
+            { "point": "Continuing to test it went beyond the authorisation", "marks": 1, "source": "slides p.192" },
+            { "point": "Finding student records there should count as a stop condition", "marks": 1, "source": "slides p.193" },
+            { "point": "The tester should have escalated promptly to the agreed contact", "marks": 1, "source": "slides p.193" },
+            { "point": "Any change to scope needs approval through the agreed process", "marks": 1, "source": "slides p.192" },
+            { "point": "Copying the whole folder broke the principle of capturing only enough evidence to show impact while minimising personal data", "marks": 1, "source": "slides p.193" },
+            { "point": "Keeping student records on a laptop ignores agreed secure transfer, retention and deletion", "marks": 1, "source": "slides p.192" },
+            { "point": "A minimal record would have been enough: a dated note of the location, the observed condition and how it was confirmed", "marks": 1, "source": "slides p.193" }
+          ],
+          "modelAnswer": "The tester handled this badly in two ways. First, the share was outside the agreed assets, so testing it went beyond what was authorised. Discovering student records there should have triggered a stop condition: pause, escalate promptly to the named contact, and only continue if a scope change was approved through the agreed process. Second, copying the whole folder exposed far more personal data than needed, and the copy now sits on a laptop outside the agreed rules for transfer, retention and deletion. A dated note of the location and the observed condition, with how it was confirmed, would have shown the impact without copying any student records."
+        },
+        {
+          "label": "c",
+          "prompt": "Explain what is wrong with the report, and describe what a good finding looks like.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Scanner output is a set of leads, not confirmed findings", "marks": 1, "source": "slides p.193" },
+            { "point": "Findings should separate what was confirmed from what is uncertain", "marks": 1, "source": "slides p.193" },
+            { "point": "Each finding states the asset, observed condition, evidence, likely impact and recommended fix", "marks": 1, "source": "slides p.194" },
+            { "point": "Findings are prioritised in context (asset importance, who can reach it, data at risk)", "marks": 1, "source": "slides p.194" },
+            { "point": "Assumptions and uncertainties are recorded", "marks": 1, "source": "slides p.194" }
+          ],
+          "modelAnswer": "A raw scanner export is a list of leads that nobody has checked, and the owner can't act on it. Each issue should be confirmed, with the report saying what was confirmed and what is still uncertain. A good finding names the affected asset, describes the observed condition, gives the evidence, explains the likely impact and recommends a fix. Findings are then ranked in context (how important the asset is, who can reach it, how much data is at risk), with assumptions recorded."
+        },
+        {
+          "label": "d",
+          "prompt": "What should happen after the report is delivered?",
+          "marks": 2,
+          "scheme": [
+            { "point": "Agree an owner and a date for each fix", "marks": 1, "source": "slides p.194" },
+            { "point": "Retest the changed controls within scope", "marks": 1, "source": "slides p.194" },
+            { "point": "Record which issues are resolved and which still need work", "marks": 1, "source": "slides p.194" }
+          ],
+          "modelAnswer": "Close the loop. Each finding gets an owner and a target date, the changed controls are retested within the agreed scope, and the results record which issues are resolved and which still need work."
+        }
+      ],
+      "mistakes": [
+        "Praising the tester for 'finding a real issue'. The discovery is useful, but how it was handled broke the rules of engagement."
+      ]
+    },
+    {
+      "id": "w13-x2",
+      "kind": "scenario",
+      "concepts": ["pentest-rules", "pentest-evidence", "pentest-reporting"],
+      "title": "\"Just hack us tonight\"",
+      "case": "The manager of a small online shop phones you: \"We've heard about ransomware. Can you just hack us tonight and tell us what you find? You've got my permission.\" The shop's website and payment pages are run partly by an external hosting company.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain why you shouldn't start testing tonight, and what needs to be put in place first.",
+          "marks": 6,
+          "scheme": [
+            { "point": "A phone call isn't written authorisation", "marks": 1, "source": "slides p.191" },
+            { "point": "It must be clear who owns each system: the hosting company runs part of it, and the manager may not be able to authorise testing of it", "marks": 1, "source": "slides p.192" },
+            { "point": "Agree objectives and name the testers", "marks": 1, "source": "slides p.192" },
+            { "point": "Agree the assets, exclusions and permitted methods", "marks": 1, "source": "slides p.192" },
+            { "point": "Agree the testing window, contacts and stop conditions", "marks": 1, "source": "slides p.192" },
+            { "point": "Plan evidence handling, since customer and payment data may be met", "marks": 1, "source": "slides p.192" }
+          ],
+          "modelAnswer": "A phone call isn't written authorisation, and 'hack us' is not a scope. Part of the site is run by a hosting company, so the manager may not own, or be able to authorise testing of, every system involved. First, get written authorisation from the right system owners, with agreed objectives and named testers. Then agree the assets in scope and any exclusions (for example, the hosting provider's shared systems), the permitted methods, a testing window that avoids trading hours, contacts and stop conditions. Agree how evidence will be handled too, because customer and payment data may turn up."
+        },
+        {
+          "label": "b",
+          "prompt": "During the agreed test you see an error message suggesting the database might be vulnerable. Explain the difference between this observation and a conclusion, and what you'd record.",
+          "marks": 4,
+          "scheme": [
+            { "point": "The error is an observation, or a lead, not a confirmed vulnerability", "marks": 1, "source": "slides p.193" },
+            { "point": "Check it within the agreed methods before concluding anything", "marks": 1, "source": "slides p.193" },
+            { "point": "Keep a dated record of the system, the observation and the checks used", "marks": 1, "source": "slides p.193" },
+            { "point": "Record what was confirmed, what remains uncertain, and how those limits affect the finding", "marks": 1, "source": "slides p.193" }
+          ],
+          "modelAnswer": "The error message is an observation: it suggests a problem, but it isn't proof that the database can be attacked. The conclusion has to come from checks made within the agreed methods. Keep a dated record of which system it was, what you saw and which checks you ran. In the finding, say what you confirmed, what remains uncertain, and how that uncertainty limits the conclusion. For example: 'Detailed database errors are shown to visitors (confirmed). Whether input reaches the query unsafely was not confirmed within the testing window.'"
+        },
+        {
+          "label": "c",
+          "prompt": "Explain how the findings should be prioritised and followed up.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Prioritise by how important the asset is (for example, payment pages over a blog)", "marks": 1, "source": "slides p.194" },
+            { "point": "Who can reach it: public internet or internal only", "marks": 1, "source": "slides p.194" },
+            { "point": "How much access or data is at risk", "marks": 1, "source": "slides p.194" },
+            { "point": "Record assumptions and uncertainties", "marks": 1, "source": "slides p.194" },
+            { "point": "Agree owners and dates, retest within scope, and record what is resolved", "marks": 1, "source": "slides p.194" }
+          ],
+          "modelAnswer": "Rank findings in context. A flaw on the public checkout pages that exposes customer data comes before a cosmetic issue on an internal page. That means weighing how important the asset is, who can reach it, and how much access or data is at risk, and writing down the assumptions behind the ranking. Then close the loop: agree who fixes each item and by when (including the hosting company where it's their system), retest the changes within scope, and record what's resolved and what still needs work."
+        }
+      ],
+      "mistakes": [
+        "Treating the manager's verbal 'permission' as enough. The slides stress written authorisation and agreed boundaries."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "chapter": 15,
+  "name": "Writing YARA rules",
+  "slides": "pp. 199–202",
+  "note": "The slides teach how to design, test and maintain a rule, not YARA syntax. Where you are asked to write a rule, the marks are for your choice of features and your condition logic. Syntax shown in model answers is illustrative.",
+  "concepts": [
+    {
+      "id": "yara-build",
+      "name": "Building a rule from evidence",
+      "summary": "YARA matches patterns in files or memory. Give each rule a clear purpose (the family or characteristic it targets), its provenance and a revision date. Use several meaningful features: distinctive strings, byte patterns, file structure. Common library messages and generic headers are weak on their own. Make the condition explicit about which features are mandatory and which are alternatives."
+    },
+    {
+      "id": "yara-test",
+      "name": "Testing against good and bad files",
+      "summary": "Test against known positives and representative variants, and record which ones match. Also test against clean files that share libraries, formats or strings with the target, and review unexpected matches before broad use. Document misses (such as a packed sample that lacks the visible features) and false positives, and repeat the tests whenever the rule changes."
+    },
+    {
+      "id": "yara-triage",
+      "name": "Triage and maintaining a rule",
+      "summary": "A match is evidence for investigation, not a verdict: review the file's origin, signing information and host activity. Measure how broadly the rule matches and how long scans take, and narrow its scope if it creates avoidable work. Save the rule with its owner, revision history, test expectations and known limitations."
+    }
+  ],
+  "questions": [
+    {
+      "id": "w15-d1",
+      "kind": "diagnostic",
+      "concepts": ["yara-build"],
+      "marks": 4,
+      "prompt": "What does a YARA rule do? What makes a good set of features to build one from?",
+      "scheme": [
+        { "point": "It matches patterns in files or memory", "marks": 1, "source": "slides p.199" },
+        { "point": "It expresses what evidence to look for and how the observations should be combined", "marks": 1, "source": "slides p.199" },
+        { "point": "Uses several meaningful features: distinctive strings, byte patterns, file structure", "marks": 1, "source": "slides p.200" },
+        { "point": "Common library messages and generic file headers are weak evidence on their own", "marks": 1, "source": "slides p.200" }
+      ],
+      "modelAnswer": "A YARA rule matches patterns in files or memory. It writes down what evidence a defender wants to look for and how those observations should be combined. A good rule uses several meaningful features, such as distinctive strings, byte patterns and file structure, rather than one. Text that appears in lots of normal software, such as common library messages or generic file headers, is weak evidence on its own.",
+      "mistakes": [
+        "Describing YARA as an antivirus that removes malware. It matches patterns; people decide what a match means."
+      ]
+    },
+    {
+      "id": "w15-d2",
+      "kind": "diagnostic",
+      "concepts": ["yara-test"],
+      "marks": 3,
+      "prompt": "Why should a YARA rule be tested against clean files as well as malware samples? Which clean files are most useful?",
+      "scheme": [
+        { "point": "To find false positives before the rule is used widely", "marks": 1, "source": "slides p.201" },
+        { "point": "The most useful are benign files that share libraries, formats or strings with the target samples", "marks": 1, "source": "slides p.201" },
+        { "point": "Review unexpected matches before broad use, and record them", "marks": 1, "source": "slides p.201" }
+      ],
+      "modelAnswer": "Testing only against malware shows the rule can match, not that it matches only the right things. Running it against clean files finds false positives before the rule is rolled out. The most useful clean files are the ones that look most like the target: benign programs built with the same libraries, files in the same format, or files containing the same strings. Any unexpected match is reviewed before broad use and recorded.",
+      "mistakes": [
+        "Testing against a random set of unrelated clean files. They won't trigger the near-misses that matter."
+      ]
+    },
+    {
+      "id": "w15-d3",
+      "kind": "diagnostic",
+      "concepts": ["yara-triage"],
+      "marks": 3,
+      "prompt": "A YARA rule matches a file on a finance laptop. Does that mean the file is malware? Explain what happens next.",
+      "scheme": [
+        { "point": "No: a match is evidence for investigation, not a verdict", "marks": 1, "source": "slides p.202" },
+        { "point": "Review the file's origin and signing information", "marks": 1, "source": "slides p.202" },
+        { "point": "Review relevant host activity before assigning a verdict", "marks": 1, "source": "slides p.202" }
+      ],
+      "modelAnswer": "No. A match means the file contains the patterns the rule describes, and that is evidence to investigate, not a verdict. Before deciding, check where the file came from, whether it's signed and by whom, and what the laptop was doing around it: process, file and network activity. Only then assign a verdict.",
+      "mistakes": [
+        "Deleting or quarantining automatically as the 'answer'. The slides make triage come before the verdict."
+      ]
+    },
+    {
+      "id": "w15-s1",
+      "kind": "short",
+      "tool": "write-yara",
+      "concepts": ["yara-build"],
+      "marks": 8,
+      "prompt": "An analyst has three samples of a loader from incident 2026-041. All three are small Windows executables. All three contain the string QxLoaderMutex_v2. Each contains one of two web paths: /gate/check.php or /gate/ping.php. All three also contain the text 'This program cannot be run in DOS mode', which is part of the standard header of Windows programs. Write a YARA rule, or describe its strings and condition in words, and justify each choice. Syntax is not marked; your reasoning is.",
+      "scheme": [
+        { "point": "States the rule's purpose: the family or characteristic it targets", "marks": 1, "source": "slides p.200" },
+        { "point": "Records the provenance (the samples and incident) and a revision date", "marks": 1, "source": "slides p.200" },
+        { "point": "Uses the mutex string as a distinctive feature", "marks": 1, "source": "slides p.200" },
+        { "point": "Treats the two web paths as a group of alternatives", "marks": 1, "source": "slides p.200" },
+        { "point": "The condition makes the distinctive string mandatory and requires at least one of the alternatives", "marks": 1, "source": "slides p.200" },
+        { "point": "Doesn't rely on the 'cannot be run in DOS mode' text", "marks": 1, "source": "slides p.200" },
+        { "point": "Explains why: it is a generic header found in ordinary Windows programs, so it would cause false positives", "marks": 1, "source": "slides p.200" },
+        { "point": "Uses file structure (a Windows executable) only alongside the strings, never as evidence on its own", "marks": 1, "source": "slides p.200" }
+      ],
+      "modelAnswer": "Purpose: identify QxLoader samples, recorded with their source (incident 2026-041, samples A–C) and today's revision date, so a reviewer knows what the rule is for and where its evidence came from. Features: the mutex name QxLoaderMutex_v2 is distinctive, so it is mandatory. The two gate paths are alternatives, because each sample has one or the other, so the condition requires at least one of them. I would also check that the file is a Windows executable, since that is the structure all the samples share, but only together with the strings. I'd leave out 'This program cannot be run in DOS mode': it appears in almost every Windows program, so it adds nothing but false positives. Condition: executable AND mutex AND (check.php OR ping.php).",
+      "modelCode": {
+        "caption": "Illustrative YARA syntax (not marked)",
+        "lines": [
+          "rule QxLoader_mutex_and_gate",
+          "{",
+          "    meta:",
+          "        purpose  = \"Identify QxLoader samples by mutex name and gate path\"",
+          "        source   = \"Incident 2026-041, samples A-C\"",
+          "        revised  = \"2026-12-13\"",
+          "    strings:",
+          "        $mutex = \"QxLoaderMutex_v2\"",
+          "        $gate1 = \"/gate/check.php\"",
+          "        $gate2 = \"/gate/ping.php\"",
+          "    condition:",
+          "        uint16(0) == 0x5A4D and $mutex and any of ($gate*)",
+          "}"
+        ]
+      },
+      "mistakes": [
+        "Using 'any of them' over all the strings, so the DOS-mode text alone could match.",
+        "Requiring both gate paths, which misses every sample (each has only one).",
+        "Leaving out the purpose and provenance. The slides list these first."
+      ]
+    },
+    {
+      "id": "w15-s2",
+      "kind": "short",
+      "concepts": ["yara-test", "yara-triage"],
+      "marks": 4,
+      "prompt": "A rule that caught every known sample last month misses a new one. Analysis shows the new sample is packed. Explain why the rule missed it, and what should be done and recorded.",
+      "scheme": [
+        { "point": "The packed sample lacks the visible features (strings or bytes) the rule expects", "marks": 1, "source": "slides p.201" },
+        { "point": "Document the miss as a known gap or limitation", "marks": 1, "source": "slides pp.201–202" },
+        { "point": "If the rule is changed to cover it, repeat the positive and negative tests", "marks": 1, "source": "slides p.201" },
+        { "point": "Update the rule's record: owner, revision history, test expectations and known limitations", "marks": 1, "source": "slides p.202" },
+        { "point": "Don't rely on the rule alone: other evidence, such as host activity, still matters", "marks": 1, "source": "slides p.202" }
+      ],
+      "modelAnswer": "Packing hides the content the rule looks for, so the strings and byte patterns it matches aren't visible in the packed file. The miss should be documented as a known gap. If the rule is revised to cover it, all the checks are rerun: known positives, variants and the clean or similar file set. The saved rule is updated with its owner, a new revision entry, its test expectations and its known limitations ('does not detect packed samples'), so the next reviewer knows not to rely on it alone.",
+      "mistakes": [
+        "Concluding the sample is a different family just because the rule missed it."
+      ]
+    },
+    {
+      "id": "w15-s3",
+      "kind": "short",
+      "concepts": ["yara-triage", "yara-test"],
+      "marks": 4,
+      "prompt": "A new rule matches 3,000 files across the organisation and makes scheduled scans take twice as long. What should the team do?",
+      "scheme": [
+        { "point": "Measure how broadly the condition matches", "marks": 1, "source": "slides p.202" },
+        { "point": "Measure how long scans take on representative data", "marks": 1, "source": "slides p.202" },
+        { "point": "Review the unexpected matches: the rule probably relies on weak, common features", "marks": 1, "source": "slides pp.200–201" },
+        { "point": "Narrow the scope or features to avoid unnecessary work", "marks": 1, "source": "slides p.202" },
+        { "point": "Retest against positives and clean files after changing it, and record the revision", "marks": 1, "source": "slides pp.201–202" }
+      ],
+      "modelAnswer": "3,000 matches almost certainly means false positives, and the doubled scan time is a cost too. The team should measure how broadly the condition matches and how long scans take on representative data, then review a sample of the matches. They will probably find the rule leans on a common library message or generic header. They should then narrow it: make the distinctive feature mandatory, and drop or demote the weak ones. Finally, rerun the positive and clean-file tests and record the change in the rule's revision history.",
+      "mistakes": [
+        "Investigating all 3,000 matches one by one instead of fixing the rule."
+      ]
+    },
+    {
+      "id": "w15-x1",
+      "kind": "scenario",
+      "tool": "read-output",
+      "concepts": ["yara-build", "yara-test", "yara-triage"],
+      "title": "Invoice_Dropper_v1 test results",
+      "case": "A regional hospital's security team wrote a rule for a dropper that arrives in fake invoice emails, and ran it through testing. The rule's strings and condition, and its test results, are below.",
+      "exhibit": {
+        "caption": "Rule summary and test results",
+        "lines": [
+          "Rule: Invoice_Dropper_v1        (no owner, no source, no date)",
+          "  $a = \"Invoice\"",
+          "  $b = \"inflate error\"           (error message from a common compression library)",
+          "  $c = { 4B 7A 91 3E 0F }        (byte sequence found in all known samples)",
+          "  condition: any of them",
+          "",
+          "Known samples (5):      matched 4 of 5   (missed: sample_05, packed)",
+          "Variants (3):           matched 3 of 3",
+          "Clean set (2,000 office documents and installers):  matched 37",
+          "    35 installers built with the same compression library",
+          "     2 PDF invoices from the finance team",
+          "Scan of 10 GB test share:  41 minutes   (previous rule set: 9 minutes)"
+        ]
+      },
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Interpret the test results. What do they tell you about the rule?",
+          "marks": 6,
+          "scheme": [
+            { "point": "It detects most known samples and all variants tested, so the core features work", "marks": 1, "source": "slides p.201" },
+            { "point": "Sample_05 was missed because it is packed, so the visible features aren't present: a known gap to document", "marks": 1, "source": "slides p.201" },
+            { "point": "37 clean-set matches are false positives that must be reviewed before broad use", "marks": 1, "source": "slides p.201" },
+            { "point": "The 35 installer matches point to the compression library message ($b)", "marks": 1, "source": "slides p.200" },
+            { "point": "The 2 finance PDFs point to the word 'Invoice' ($a)", "marks": 1, "source": "slides p.200" },
+            { "point": "The scan time quadrupling is a practical performance cost that needs addressing", "marks": 1, "source": "slides p.202" }
+          ],
+          "modelAnswer": "The rule catches 4 of 5 known samples and all 3 variants, so something in it works. The miss, sample_05, is packed, which hides visible features, and should be recorded as a known gap. The clean-set results are the problem. 35 installers match because they use the same compression library, so $b, a common library message, is doing the matching. 2 genuine finance invoices match because of $a, the word 'Invoice'. Scan time has gone from 9 to 41 minutes, a real cost that suggests the condition matches far too broadly."
+        },
+        {
+          "label": "b",
+          "prompt": "Identify the weaknesses in the rule's features, condition and record-keeping.",
+          "marks": 5,
+          "scheme": [
+            { "point": "$a ('Invoice') is a common word: weak evidence on its own", "marks": 1, "source": "slides p.200" },
+            { "point": "$b is a common library message: weak evidence on its own", "marks": 1, "source": "slides p.200" },
+            { "point": "'any of them' lets one weak string match on its own; the condition doesn't say which features are mandatory", "marks": 1, "source": "slides p.200" },
+            { "point": "The condition doesn't express the reasoning behind a match", "marks": 1, "source": "slides p.200" },
+            { "point": "No owner, source or date: purpose, provenance and revision history are missing", "marks": 1, "source": "slides pp.200, 202" }
+          ],
+          "modelAnswer": "Two of the three features are weak: 'Invoice' appears in normal business documents, and 'inflate error' is a message from a common library. The condition 'any of them' lets either weak string match on its own, so the condition doesn't say which features are essential and doesn't express any reasoning. The byte sequence $c, found in every known sample, is the only distinctive feature. Finally, the rule has no owner, source or date, so nobody can tell what it targets, where its evidence came from, or which version this is."
+        },
+        {
+          "label": "c",
+          "prompt": "Propose an improved rule (in words or YARA-like syntax) and explain how you would check it.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Makes the distinctive byte sequence $c mandatory", "marks": 1, "source": "slides p.200" },
+            { "point": "Drops the weak strings, or allows them only together with $c, never on their own", "marks": 1, "source": "slides p.200" },
+            { "point": "Adds purpose, provenance (samples and incident) and a revision date", "marks": 1, "source": "slides p.200" },
+            { "point": "Reruns it against the known positives and variants, recording what is detected", "marks": 1, "source": "slides p.201" },
+            { "point": "Reruns the clean and similar set (the 35 installers and 2 PDFs) and checks the scan time", "marks": 1, "source": "slides pp.201–202" }
+          ],
+          "modelAnswer": "Version 2 records its purpose ('fake-invoice dropper family'), its provenance (samples 1–5 and the variants, with the incident reference) and today's date. The condition becomes '$c is required', and the weak strings either go or only count together with $c, for example '$c and ($a or $b)'. Then rerun every test: it should still match the 4 unpacked samples and 3 variants. It should match none of the 35 installers or the 2 finance PDFs. And the scan time on the 10 GB share should drop back close to its old level. Record the results and the revision."
+        },
+        {
+          "label": "d",
+          "prompt": "Before the rule goes into wide use, what should be recorded with it, and how should matches be handled?",
+          "marks": 4,
+          "scheme": [
+            { "point": "An owner and revision history", "marks": 1, "source": "slides p.202" },
+            { "point": "Test expectations (what it should and shouldn't match)", "marks": 1, "source": "slides p.202" },
+            { "point": "Known limitations, such as packed samples not being detected", "marks": 1, "source": "slides pp.201–202" },
+            { "point": "A match is treated as evidence: check the file's origin, signing information and host activity before a verdict", "marks": 1, "source": "slides p.202" }
+          ],
+          "modelAnswer": "Save the rule with a named owner, its revision history, its test expectations (matches samples 1–4 and the variants, none of the clean set) and its known limitations (packed samples such as sample_05 aren't detected), so the next reviewer can reproduce the assessment. When it matches in production, the match starts an investigation: check where the file came from, whether and by whom it is signed, and what the host was doing, before deciding it's malicious."
+        }
+      ],
+      "mistakes": [
+        "Fixing the false positives by adding more weak strings with 'any of them'.",
+        "Ignoring the scan-time line. Practical performance is part of the slides' triage step."
+      ]
+    },
+    {
+      "id": "w15-x2",
+      "kind": "scenario",
+      "concepts": ["yara-triage", "yara-test"],
+      "title": "\"Delete everything it matches\"",
+      "case": "After the hospital's improved rule is deployed, a colleague proposes a script that automatically deletes any file the rule matches, on every machine, without anyone reviewing it, to 'save the security team time'.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Evaluate the proposal.",
+          "marks": 5,
+          "scheme": [
+            { "point": "A match is evidence for investigation, not a verdict", "marks": 1, "source": "slides p.202" },
+            { "point": "Testing already showed false positives can happen with similar files, so legitimate files (like the finance PDFs) could be deleted", "marks": 1, "source": "slides p.201" },
+            { "point": "Deleting removes the file the investigation needs to examine (its origin and signing information)", "marks": 1, "source": "slides p.202" },
+            { "point": "The rule has known gaps (packed samples), so a lack of matches doesn't mean a clean machine either", "marks": 1, "source": "slides p.201" },
+            { "point": "Deleting a file doesn't deal with what else happened on the host (persistence, network activity)", "marks": 1, "source": "slides pp.196, 202" }
+          ],
+          "modelAnswer": "It is a bad idea. The slides treat a match as evidence for investigation, not a verdict. Testing already showed that rules can match legitimate files that share libraries or wording, and automatic deletion would destroy those, such as finance invoices. It would also destroy the evidence: the file's origin and signing information can't be checked once it's gone. Deleting the file doesn't remove persistence or explain network activity on the host. And because the rule has known gaps such as packed samples, 'no match' never meant 'clean' anyway."
+        },
+        {
+          "label": "b",
+          "prompt": "Describe a triage process for matches instead.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Review the matched file's origin", "marks": 1, "source": "slides p.202" },
+            { "point": "Check its signing information", "marks": 1, "source": "slides p.202" },
+            { "point": "Look at relevant host activity around the time it appeared: process, scheduled task, network", "marks": 1, "source": "slides pp.196, 202" },
+            { "point": "Decide whether to escalate or explain it, and document the decision", "marks": 1, "source": "slides p.198" },
+            { "point": "Feed false positives back into the rule's tests and revision record", "marks": 1, "source": "slides pp.201–202" }
+          ],
+          "modelAnswer": "For each match: find where the file came from (an email attachment, a download, a software install), check whether it's signed and by whom, and look at the host's activity around that time, such as processes it started, scheduled tasks and network connections. Decide whether it warrants escalation or has a legitimate explanation, and write the decision down. Any false positive goes back to the rule owner as a new negative test case, and the rule's revision record is updated."
+        },
+        {
+          "label": "c",
+          "prompt": "Explain how the rule's results connect to the indicator-of-compromise workflow from the previous topic.",
+          "marks": 5,
+          "scheme": [
+            { "point": "A confirmed match produces indicators (hash, path, related domains) to search for in other telemetry", "marks": 1, "source": "slides p.198" },
+            { "point": "Searches look across hosts and dates, allowing for missing records and retention limits", "marks": 1, "source": "slides p.198" },
+            { "point": "Each indicator is recorded with its source, collection time, context and confidence", "marks": 1, "source": "slides p.197" },
+            { "point": "Alerts are validated in context, with legitimate explanations considered", "marks": 1, "source": "slides pp.197–198" },
+            { "point": "Both the rule and the indicators need maintaining over time as samples and infrastructure change", "marks": 1, "source": "slides pp.198, 202" }
+          ],
+          "modelAnswer": "A confirmed YARA match is a starting point for the IoC workflow. The file's hash and path, and any domains or addresses the host contacted, become indicators. Each is recorded with its source, collection time, context and confidence, then searched for across other hosts and dates, allowing for records that are missing or have expired. Each sighting is validated in context and either escalated or explained. Both sides need maintenance over time: the rule gets revised and retested as new variants appear, and indicators such as domains are reassessed as infrastructure changes."
+        }
+      ],
+      "mistakes": [
+        "Only saying 'false positives' without the other reasons: lost evidence, no host-level response, and known gaps."
+      ]
+    }
+  ]
+}

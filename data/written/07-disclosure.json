@@ -1,0 +1,256 @@
+{
+  "chapter": 7,
+  "name": "Information disclosure and safe failure",
+  "slides": "pp. 112–133",
+  "questions": [
+    {
+      "id": "w7-d1",
+      "kind": "diagnostic",
+      "concepts": ["minimise"],
+      "marks": 4,
+      "prompt": "A profile page only shows a user's display name and course, but the API response behind it contains more. Why is this a problem, and how should responses be designed?",
+      "scheme": [
+        { "point": "The interface may show only part of a response, but the client still receives all of it", "marks": 1, "source": "slides pp.115–116" },
+        { "point": "Excessive data exposure / information disclosure: sensitive data reaches an actor who shouldn't receive it (CWE-200, API3:2023 BOPLA)", "marks": 1, "source": "slides p.114" },
+        { "point": "Select the required properties rather than serialising the whole object by default", "marks": 1, "source": "slides p.119" },
+        { "point": "Decide by need, audience and permission (the service's requirements and access policy), not the page layout", "marks": 1, "source": "slides pp.117, 119" }
+      ],
+      "modelAnswer": "Hiding fields in the page doesn't stop disclosure: the browser, or anyone calling the API directly, receives the whole response. Extra fields such as email, student number or a recovery token are excessive data exposure (CWE-200; OWASP API3:2023, Broken Object Property Level Authorization). The server should select only the properties the function needs, rather than serialising the whole object. It decides by need (what this function requires), audience (who receives it) and permission (which properties that recipient may read), based on the service's requirements and access policy, not on what the current page happens to show.",
+      "mistakes": ["Saying the fix is to hide the fields in the front end."]
+    },
+    {
+      "id": "w7-d2",
+      "kind": "diagnostic",
+      "concepts": ["errors"],
+      "marks": 3,
+      "prompt": "What can an overly detailed error response disclose, and what should a safe public error look like?",
+      "scheme": [
+        { "point": "Stack traces (file paths, framework structure), database exceptions (table names, query structure, data fragments), debug pages (configuration, environment, local variables) (CWE-209)", "marks": 1, "source": "slides p.120" },
+        { "point": "Public response: the failed operation, a safe next step and an opaque support reference, with no stack traces or query details", "marks": 1, "source": "slides p.121" },
+        { "point": "Restricted diagnostic record with the event, time, technical context and matching reference, without passwords, tokens or unnecessary personal data", "marks": 1, "source": "slides p.121" }
+      ],
+      "modelAnswer": "Error responses are part of the interface. A stack trace can reveal file paths and framework structure, a database exception can reveal table names, query structure and data fragments, and a debug page can reveal configuration and environment details (CWE-209). A safe public error says the operation failed, gives a safe next step and an opaque reference, such as 'We could not complete that request. Reference: R7Q2.' The details go into a restricted diagnostic record with the same reference, the event, time and technical context, but no passwords, tokens or unnecessary personal data.",
+      "mistakes": ["Hiding errors entirely, so support has no reference to investigate."]
+    },
+    {
+      "id": "w7-d3",
+      "kind": "diagnostic",
+      "concepts": ["enum"],
+      "marks": 3,
+      "prompt": "Explain two ways a sign-in page can reveal which accounts exist, and how to prevent it.",
+      "scheme": [
+        { "point": "Different messages for unknown and existing accounts (e.g. 'Password is incorrect' vs 'No account with that address'), even with the same HTTP status", "marks": 1, "source": "slides p.124" },
+        { "point": "Timing: rejecting unknown usernames immediately but checking the password for real ones makes real accounts take longer", "marks": 1, "source": "slides p.125" },
+        { "point": "Use the same message and similar checks for both failures; limit repeated attempts and monitor abuse", "marks": 1, "source": "slides pp.124–125" }
+      ],
+      "modelAnswer": "First, by message: 'Password is incorrect' for a real account and 'No account with that address' for an unknown one tell an attacker which addresses exist, even if the HTTP status is the same. Second, by timing: if the server rejects unknown usernames straight away but runs the password check for real ones, real accounts consistently take longer. To prevent it, give one message for both ('Unable to sign in with those details'), do similar work for both failures, limit repeated attempts and monitor for abuse. A list of valid accounts helps phishing and password attacks, though it doesn't prove any account is compromised.",
+      "mistakes": ["Fixing the message but not the timing."]
+    },
+    {
+      "id": "w7-d4",
+      "kind": "diagnostic",
+      "concepts": ["secrets"],
+      "marks": 4,
+      "prompt": "A developer commits an API key to Git, then deletes the line in the next commit and adds the file to .gitignore. Is the key safe? What should happen?",
+      "scheme": [
+        { "point": "No: Git keeps earlier committed snapshots, so the old value remains in history; .gitignore doesn't erase committed history", "marks": 1, "source": "slides p.127" },
+        { "point": "Deleting a secret doesn't invalidate it: the key may still work", "marks": 1, "source": "slides p.129" },
+        { "point": "Steps: contain access to the exposed files; revoke or rotate the credential", "marks": 1, "source": "slides p.129" },
+        { "point": "Investigate its use and preserve evidence; then clean affected history and copies under a coordinated plan", "marks": 1, "source": "slides p.129" }
+      ],
+      "modelAnswer": "No. Git stores earlier committed snapshots, so the key is still in the repository history and in every clone, and .gitignore only affects files not yet committed. The key also still works: deleting a line doesn't invalidate the credential. The response is to contain access to the exposed repository, revoke or rotate the key so the old value stops working, investigate whether it was used and preserve that evidence, and then clean history and copies under a coordinated plan. In future, keys belong in protected server settings or a secret-storage service, with only the permissions they need.",
+      "mistakes": ["Starting by rewriting Git history while the key still works."]
+    },
+    {
+      "id": "w7-d5",
+      "kind": "diagnostic",
+      "concepts": ["failclosed"],
+      "marks": 3,
+      "prompt": "What does 'failing closed' mean? Illustrate it with an export that requires a permission check.",
+      "scheme": [
+        { "point": "If a check can't be completed, the protected action is refused: a failed check doesn't grant access", "marks": 1, "source": "slides p.131" },
+        { "point": "Allowed → export; not allowed → refuse; checking service unavailable → refuse for now", "marks": 1, "source": "slides p.131" },
+        { "point": "Report or record the problem (and, e.g., stop safely if a required key is missing); failing open turns a technical fault into a security failure", "marks": 1, "source": "slides pp.64, 126" }
+      ],
+      "modelAnswer": "Failing closed means that when a security check can't be completed, the protected action is refused. For an export of private records: if the user is allowed, export; if they're not, refuse; and if the permission service is unavailable, also refuse for now and report the problem. Letting the export through because the check errored would turn an outage into a data breach, which is the fail-open pattern in OWASP A10.",
+      "mistakes": ["Allowing access during an outage 'for usability'."]
+    },
+    {
+      "id": "w7-s1",
+      "kind": "short",
+      "tool": "read-output",
+      "concepts": ["minimise"],
+      "marks": 6,
+      "prompt": "A course page shows each classmate's display name and course. The API behind it returns the objects below. Identify the problems and explain how the endpoint should be fixed. Note that the endpoint does check the user is enrolled on the course.",
+      "exhibit": {
+        "caption": "GET /api/course/CSSP/classmates (one item shown)",
+        "lines": [
+          "{",
+          "  \"displayName\": \"Mara\",",
+          "  \"course\": \"CSSP\",",
+          "  \"email\": \"mara.k@student.example.ie\",",
+          "  \"studentNumber\": \"G00412345\",",
+          "  \"accountStatus\": \"suspended-fees\",",
+          "  \"recoveryToken\": \"8c1f0e...\",",
+          "  \"isAdmin\": false",
+          "}"
+        ]
+      },
+      "scheme": [
+        { "point": "Object-level access is enforced (enrolled users), but property-level access isn't: the response returns fields the recipient shouldn't see", "marks": 1, "source": "slides p.118" },
+        { "point": "The recovery token is a credential-like value that should never be in this response", "marks": 1, "source": "slides p.117" },
+        { "point": "Email, student number and account status are personal data classmates don't need", "marks": 1, "source": "slides pp.116–117" },
+        { "point": "Internal role flags (isAdmin) are server policy state the client doesn't need", "marks": 1, "source": "slides p.117" },
+        { "point": "Hiding these in the page doesn't help: the client receives the full response", "marks": 1, "source": "slides p.115" },
+        { "point": "Fix: select only the required properties (display name, course) on the server, based on need, audience and permission", "marks": 1, "source": "slides p.119" }
+      ],
+      "modelAnswer": "The endpoint answers the object-level question (may this user see classmates on this course?) but not the property-level one (which fields may they read?). The recovery token is the worst: a credential-like value that would let anyone reset Mara's account. Email, student number and the fee-suspension status are personal data that classmates don't need, and isAdmin is internal policy state. The page hides them, but every enrolled student's browser receives them. The fix is to build the response on the server from only the properties this function needs (display name and course), based on need, audience and permission, instead of serialising the whole user object.",
+      "mistakes": ["Calling this broken object-level authorisation. The object check works; the property check is missing."]
+    },
+    {
+      "id": "w7-s2",
+      "kind": "short",
+      "concepts": ["enum"],
+      "marks": 5,
+      "prompt": "A login page now shows 'Unable to sign in with those details' for every failure. A tester still finds that wrong passwords for real accounts take about 300 ms, while unknown usernames take about 5 ms. Explain the problem, its consequences and a fix.",
+      "scheme": [
+        { "point": "The delay reveals which accounts exist (username enumeration by timing)", "marks": 1, "source": "slides p.125" },
+        { "point": "Cause: unknown usernames are rejected straight away, while real ones go through the password check", "marks": 1, "source": "slides p.125" },
+        { "point": "Consequence: an account list supports phishing and password attacks", "marks": 1, "source": "slides p.124" },
+        { "point": "It doesn't prove any account is compromised", "marks": 1, "source": "slides p.124" },
+        { "point": "Fix: use similar checks for both failures; limit repeated attempts and monitor abuse", "marks": 1, "source": "slides p.125" }
+      ],
+      "modelAnswer": "The message is the same, but the timing isn't. Unknown usernames are rejected immediately, while real ones go through the slow password check, so the delay tells an attacker which accounts exist. With that list they can target phishing and password attacks at real users, although it doesn't mean any account has been compromised. The fix is to do comparable work for both failures (for example, run the password check against a dummy record when the username doesn't exist), and also limit repeated attempts and monitor for abuse.",
+      "mistakes": ["Saying the generic message is enough."]
+    },
+    {
+      "id": "w7-s3",
+      "kind": "short",
+      "concepts": ["errors", "failclosed"],
+      "marks": 5,
+      "prompt": "When a student-records API can't reach its database, it currently returns the full exception, including the table names and the SQL. And when its permission service is down, it skips the permission check. Explain the problems and describe safer behaviour.",
+      "scheme": [
+        { "point": "The detailed exception discloses table names, query structure and possibly data fragments (CWE-209)", "marks": 1, "source": "slides p.120" },
+        { "point": "Public response: concise failure message with an opaque reference", "marks": 1, "source": "slides p.121" },
+        { "point": "Restricted log entry with the matching reference, event, time and context, but no secrets", "marks": 1, "source": "slides p.121" },
+        { "point": "Skipping the permission check fails open; it must fail closed and refuse", "marks": 1, "source": "slides p.131" },
+        { "point": "Report and record the failure (OWASP A10: deny safely and record the event)", "marks": 1, "source": "slides pp.64, 131" }
+      ],
+      "modelAnswer": "Two problems. The error response discloses table names and the SQL, which helps an attacker understand the database (CWE-209). Users should instead get a short message such as 'We could not complete that request. Reference: R7Q2', while a restricted log records the same reference with the event, time and technical context, but no secrets. And skipping the permission check fails open: an outage would give everyone access. The API must fail closed, refusing the request until the check can be done, and record the event.",
+      "mistakes": ["Fixing only the error message and leaving the fail-open."]
+    },
+    {
+      "id": "w7-x1",
+      "kind": "scenario",
+      "concepts": ["minimise", "errors", "enum", "secrets"],
+      "title": "A student-records portal review",
+      "case": "A review of a college's student-records portal finds:\n\n• The 'my profile' API returns the whole student record, including the internal 'riskFlag' and a password-recovery token; the page shows only the name and photo.\n• Errors show a debug page with configuration values and environment details.\n• Password reset says 'No account with that address' for unknown emails.\n• The JavaScript bundle sent to browsers contains the API key for the college's SMS provider.\n• If the permissions service is unreachable, exports of class lists are allowed so staff aren't blocked.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Name the issue each finding represents.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Excessive data exposure / property-level authorisation (BOPLA, CWE-200)", "marks": 1, "source": "slides p.114" },
+            { "point": "Sensitive information in an error response (CWE-209)", "marks": 1, "source": "slides p.120" },
+            { "point": "Username (account) enumeration", "marks": 1, "source": "slides p.124" },
+            { "point": "Secret exposure: an API key in files sent to browsers", "marks": 1, "source": "slides p.126" },
+            { "point": "Failing open (should fail closed)", "marks": 1, "source": "slides p.131" }
+          ],
+          "modelAnswer": "1) Excessive data exposure: the response carries properties the recipient shouldn't receive (BOPLA, CWE-200). 2) Information exposure through an error message (CWE-209). 3) Account enumeration through the reset message. 4) An exposed secret: a credential in files sent to browsers. 5) Failing open: an unavailable check grants access."
+        },
+        {
+          "label": "b",
+          "prompt": "Recommend a fix for each finding.",
+          "marks": 10,
+          "scheme": [
+            { "point": "Select only the required properties on the server", "marks": 1, "source": "slides p.119" },
+            { "point": "Never include credential-like values such as recovery tokens; keep internal flags server-side", "marks": 1, "source": "slides p.117" },
+            { "point": "Public error: concise, with an opaque reference", "marks": 1, "source": "slides p.121" },
+            { "point": "Diagnostics in a restricted record, with debug pages disabled in production", "marks": 1, "source": "slides pp.56, 121" },
+            { "point": "Reset gives the same response whether or not the account exists", "marks": 1, "source": "slides p.124" },
+            { "point": "Similar timing for both paths, with rate limiting and monitoring", "marks": 1, "source": "slides p.125" },
+            { "point": "Revoke or rotate the exposed SMS key immediately; investigate its use", "marks": 1, "source": "slides p.129" },
+            { "point": "Keep keys in protected server settings or a secret store, with least permissions and support for replacement; calls go via the server", "marks": 1, "source": "slides p.126" },
+            { "point": "Refuse exports when the permission check can't be completed", "marks": 1, "source": "slides p.131" },
+            { "point": "Record the failure and alert someone to restore the service", "marks": 1, "source": "slides pp.63, 131" }
+          ],
+          "modelAnswer": "Profile: build the response from only the fields the page needs; recovery tokens never leave the server, and riskFlag stays as server policy state. Errors: turn off debug pages in production, and show a concise message with a reference while full diagnostics go to a restricted log. Reset: always say 'If an account exists, we've sent a link' and make both paths take similar time, with attempt limits and monitoring. SMS key: rotate it now and check the provider's logs for misuse; move it to protected server settings, give it minimal permissions, and send SMS through the server. Exports: fail closed by refusing when permissions can't be checked, record the event and alert the team."
+        },
+        {
+          "label": "c",
+          "prompt": "A developer says the profile problem is solved because the page now encodes everything it displays. Explain why that's wrong.",
+          "marks": 3,
+          "scheme": [
+            { "point": "Disclosure: the response contains information the recipient shouldn't receive", "marks": 1, "source": "slides p.123" },
+            { "point": "Output encoding is a different issue: it stops untrusted text being interpreted as markup or script", "marks": 1, "source": "slides p.123" },
+            { "point": "A response can be safely encoded and still disclose too much", "marks": 1, "source": "slides p.123" }
+          ],
+          "modelAnswer": "Encoding and disclosure are different problems. Encoding stops untrusted text being treated as markup or script when it's displayed. Disclosure is about what the response contains in the first place. A perfectly encoded response that includes a recovery token still hands that token to the browser. The fix for disclosure is minimisation on the server."
+        },
+        {
+          "label": "d",
+          "prompt": "What should the portal log about these events, and what should it never log?",
+          "marks": 2,
+          "scheme": [
+            { "point": "Log failed sign-ins, refused access, permission changes and failed checks, with a request ID", "marks": 1, "source": "slides p.130" },
+            { "point": "Never log passwords, access tokens or complete submitted forms; restrict who can read the logs", "marks": 1, "source": "slides p.130" }
+          ],
+          "modelAnswer": "Log failed sign-ins, refused access (including refused exports), permission changes and failed permission checks, each with a request ID and outcome. Never log passwords, access tokens or whole submitted forms, and restrict and review who can read the logs."
+        }
+      ],
+      "mistakes": ["Recommending removing the SMS key from the bundle without rotating it."]
+    },
+    {
+      "id": "w7-x2",
+      "kind": "scenario",
+      "concepts": ["secrets", "failclosed"],
+      "title": "An exposed .git folder",
+      "case": "A small web agency deploys a client's site by copying its whole project folder, including the .git directory, to the web server. A researcher reports that https://client.example/.git/ is reachable, and that an old commit contains the database password.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain why an exposed .git folder is serious, even though the current code no longer contains the password.",
+          "marks": 4,
+          "scheme": [
+            { "point": "HTTP requests may reach Git metadata and objects", "marks": 1, "source": "slides p.128" },
+            { "point": "Enough accessible data can allow recovery of current files and earlier versions", "marks": 1, "source": "slides p.128" },
+            { "point": "Git retains earlier committed snapshots, so the old password is still in history", "marks": 1, "source": "slides p.127" },
+            { "point": "The credential may still work: deleting it didn't invalidate it", "marks": 1, "source": "slides p.129" }
+          ],
+          "modelAnswer": "If the web server publishes the repository folder, anyone can request Git's metadata and objects over HTTP, and with enough of them can rebuild the current source and every earlier version. Git keeps earlier snapshots, so the password removed from the current code is still in an old commit. And unless it was changed, that password still works: deleting a line doesn't invalidate a credential."
+        },
+        {
+          "label": "b",
+          "prompt": "Put the incident response steps in order and justify the order.",
+          "marks": 5,
+          "scheme": [
+            { "point": "1. Contain access to the exposed files (block the .git path)", "marks": 1, "source": "slides p.129" },
+            { "point": "2. Revoke or rotate the credential, invalidating the old value", "marks": 1, "source": "slides p.129" },
+            { "point": "3. Investigate use (database access logs) and preserve evidence securely", "marks": 1, "source": "slides p.129" },
+            { "point": "4. Clean affected history and copies under a coordinated plan", "marks": 1, "source": "slides p.129" },
+            { "point": "Justification: rotation comes before cleanup because cleaning history doesn't stop a copied password working", "marks": 1, "source": "slides p.129" }
+          ],
+          "modelAnswer": "First contain: block access to /.git so no more data leaks. Second, rotate the database password and invalidate the old one, so whatever was copied stops working. Third, investigate whether it was used, for example through database login records, and preserve that evidence securely. Last, clean the history and remove copies under a coordinated plan. Rotation comes before cleanup because anyone who already downloaded the history still has the old password; only invalidating it removes the risk."
+        },
+        {
+          "label": "c",
+          "prompt": "How should the agency deploy sites and handle secrets in future?",
+          "marks": 6,
+          "scheme": [
+            { "point": "Deploy only the intended public or built files", "marks": 1, "source": "slides p.128" },
+            { "point": "Exclude repository metadata and secret files from deployments", "marks": 1, "source": "slides p.128" },
+            { "point": "Deny access to Git paths on the web server as an additional control", "marks": 1, "source": "slides p.128" },
+            { "point": "Supply secrets through protected server settings or a secret-storage service, not source code", "marks": 1, "source": "slides p.126" },
+            { "point": "Give each credential only the permissions it needs", "marks": 1, "source": "slides p.126" },
+            { "point": "Support replacing it and disabling the old value; if a required key is missing, stop safely", "marks": 1, "source": "slides p.126" }
+          ],
+          "modelAnswer": "Deploy only the built, public files, never the project folder, so repository metadata and secret files are excluded. As an extra layer, configure the web server to deny any request for Git paths. Keep secrets out of source code entirely: supply them through protected server settings or a secret store, give each one only the permissions it needs (the site's database account shouldn't be an administrator), and make sure it can be rotated easily. If a required secret is missing at start-up, the site should stop safely rather than run with a fallback."
+        }
+      ],
+      "mistakes": ["Adding .env to .gitignore and calling it fixed."]
+    }
+  ]
+}

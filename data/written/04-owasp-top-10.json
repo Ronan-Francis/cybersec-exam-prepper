@@ -1,0 +1,236 @@
+{
+  "chapter": 4,
+  "name": "OWASP Top 10:2025",
+  "slides": "pp. 53–64",
+  "questions": [
+    {
+      "id": "w4-d1",
+      "kind": "diagnostic",
+      "concepts": ["owasp"],
+      "marks": 4,
+      "prompt": "What is the OWASP Top 10, and how should a development team use it? Name four of the 2025 categories.",
+      "scheme": [
+        { "point": "A list of recurring categories of web application security risk, illustrated with real incidents", "marks": 1, "source": "slides p.53" },
+        { "point": "Names at least four 2025 categories correctly (e.g. Broken Access Control, Security Misconfiguration, Software Supply Chain Failures, Injection, Authentication Failures)", "marks": 1, "source": "slides p.54" },
+        { "point": "Use each category's 'ask and verify' question to test your own application", "marks": 1, "source": "slides pp.55–64" },
+        { "point": "It prompts questions but doesn't replace reviewing your own application", "marks": 1, "source": "slides p.53" }
+      ],
+      "modelAnswer": "The OWASP Top 10 groups recurring web application failures into ten categories, each tied to real incidents. The 2025 list includes A01 Broken Access Control, A02 Security Misconfiguration, A03 Software Supply Chain Failures, A05 Injection and A07 Authentication Failures. A team should use each category's 'ask and verify' question as a prompt to test its own system, for example 'does the server enforce permission on every object and action?' The list is a set of practical questions, not a checklist that proves an application is secure.",
+      "mistakes": ["Treating the Top 10 as a complete list of every possible flaw."]
+    },
+    {
+      "id": "w4-d2",
+      "kind": "diagnostic",
+      "concepts": ["misconfig"],
+      "marks": 3,
+      "prompt": "What is security misconfiguration? Give two examples and the question to ask.",
+      "scheme": [
+        { "point": "Settings leave a service, feature or dataset more open than intended", "marks": 1, "source": "slides p.56" },
+        { "point": "Two examples, e.g. misconfigured cloud environments exposing customer data (Toyota, 2023); a sample admin console with its default password left on production", "marks": 1, "source": "slides p.56" },
+        { "point": "Ask which settings differ from a secure baseline, and continuously test cloud permissions and deployed features", "marks": 1, "source": "slides p.56" }
+      ],
+      "modelAnswer": "Security misconfiguration is when settings leave a service, feature or dataset more open than intended. Toyota reported that misconfigured cloud environments made some customer information potentially accessible from outside. Another example is a production server that still has a sample admin console with its default password. The question to ask is which settings differ from a secure baseline, and cloud permissions and deployed features should be tested continuously, not once.",
+      "mistakes": ["Describing a code bug (like injection) as misconfiguration."]
+    },
+    {
+      "id": "w4-d3",
+      "kind": "diagnostic",
+      "concepts": ["supply"],
+      "marks": 4,
+      "prompt": "Distinguish Software Supply Chain Failures (A03) from Software or Data Integrity Failures (A08), with an example of each.",
+      "scheme": [
+        { "point": "A03: a dependency, vendor, build process or update route brings risk into an otherwise trusted application", "marks": 1, "source": "slides p.57" },
+        { "point": "Example: SolarWinds Orion updates carried malicious code, or an untracked unsupported library", "marks": 1, "source": "slides p.57" },
+        { "point": "A08: software or data from a less trusted place is accepted without sufficient integrity verification", "marks": 1, "source": "slides p.62" },
+        { "point": "Example: the modified Codecov uploader (caught by a hash mismatch), or trusting an unsigned role field in a client object", "marks": 1, "source": "slides p.62" }
+      ],
+      "modelAnswer": "A03 is about where software comes from: a dependency, vendor, build process or update route brings risk into an application you otherwise trust. In the SolarWinds case, attackers inserted malicious code into Orion updates that organisations installed from a trusted supplier. A08 is about checking what you accept: software or data from a less trusted place is used without verifying it is authentic and unchanged. A customer caught Codecov's modified uploader because its SHA-256 hash no longer matched the published value. The A08 question is 'how do we know this artifact is authentic and unchanged?'",
+      "mistakes": ["Treating the two as identical. One is about the source and route; the other is about verifying integrity before use."]
+    },
+    {
+      "id": "w4-d4",
+      "kind": "diagnostic",
+      "concepts": ["injection"],
+      "marks": 3,
+      "prompt": "What is injection, and why doesn't parameterising SQL queries protect against cross-site scripting?",
+      "scheme": [
+        { "point": "Untrusted data crosses into an interpreter and changes the meaning of a query, command or page", "marks": 1, "source": "slides p.59" },
+        { "point": "SQL needs values bound as parameters; browser output needs context-aware encoding", "marks": 1, "source": "slides p.59" },
+        { "point": "Different interpreters need different defences: binding SQL doesn't stop text being read as script in the page", "marks": 1, "source": "slides p.59" }
+      ],
+      "modelAnswer": "Injection happens when untrusted data crosses into an interpreter and changes the meaning of a query, command or page. The interpreter differs by case: the database for SQL injection, the browser for cross-site scripting. Binding SQL values as parameters keeps data out of the query's structure, but it does nothing when that same data is later written into a web page, where the browser could interpret it as script. That needs output encoding for the context it's placed in. One defence doesn't replace the other.",
+      "mistakes": ["Saying input validation alone fixes both."]
+    },
+    {
+      "id": "w4-s1",
+      "kind": "short",
+      "concepts": ["injection", "owasp"],
+      "marks": 5,
+      "prompt": "A product review site stores reviews safely using parameterised queries. One review contains text that, when shown on the product page, runs as a script in other visitors' browsers. Explain what happened, which OWASP category it falls under, and how to fix it.",
+      "scheme": [
+        { "point": "Identifies cross-site scripting: the stored text was inserted into the page without context-aware output encoding", "marks": 1, "source": "slides p.59" },
+        { "point": "OWASP A05 Injection", "marks": 1, "source": "slides p.59" },
+        { "point": "Explains the interpreter here is the browser, so untrusted data changed the meaning of the page", "marks": 1, "source": "slides p.59" },
+        { "point": "Parameterised queries protected the database, not the page: different contexts need different defences", "marks": 1, "source": "slides p.59" },
+        { "point": "Fix: encode output for the context it is placed in (HTML), every time it is displayed", "marks": 1, "source": "slides p.59" }
+      ],
+      "modelAnswer": "This is cross-site scripting, under A05 Injection. The review was stored safely, since binding protected the database, but when it was displayed it was inserted into the page without context-aware output encoding. The browser is also an interpreter, so the untrusted text changed the meaning of the page and ran as script. The fix is to encode the review for the context it is placed in (HTML text, an attribute, and so on) whenever it is output. 'Where can input become instructions?' has to be asked for each interpreter separately.",
+      "mistakes": ["Proposing more SQL parameterisation. The database was never the problem."]
+    },
+    {
+      "id": "w4-s2",
+      "kind": "short",
+      "concepts": ["supply"],
+      "marks": 5,
+      "prompt": "Explain how a customer detected the 2021 Codecov compromise, what this shows about checking integrity, and what a hash match does and doesn't prove.",
+      "scheme": [
+        { "point": "An attacker changed Codecov's Bash Uploader", "marks": 1, "source": "slides p.62" },
+        { "point": "A customer noticed its SHA-256 hash no longer matched the published value", "marks": 1, "source": "slides p.62" },
+        { "point": "Shows the value of verifying an artifact is authentic and unchanged before use", "marks": 1, "source": "slides p.62" },
+        { "point": "A match shows the bytes are the same as the trusted baseline", "marks": 1, "source": "slides p.68" },
+        { "point": "A mismatch shows the bytes differ, but not who changed them, when or why; and a match is only as good as the published value", "marks": 1, "source": "slides p.68" }
+      ],
+      "modelAnswer": "An attacker modified Codecov's Bash Uploader. A customer compared the downloaded script's SHA-256 hash with the value Codecov published, and found they no longer matched. This is A08 in action: asking how we know an artifact is authentic and unchanged before trusting it. A matching hash shows the bytes are identical to the trusted baseline. A mismatch shows they differ, but not who changed them, when or why, and a hash check is only as trustworthy as the published value it is compared against.",
+      "mistakes": ["Saying a hash shows who made a change."]
+    },
+    {
+      "id": "w4-s3",
+      "kind": "short",
+      "concepts": ["owasp"],
+      "marks": 6,
+      "prompt": "For each of these, name the OWASP 2025 category and give the 'ask and verify' question: (1) a user signs out but the session token still works when replayed; (2) when the MFA verifier is unreachable, logins proceed without the second factor; (3) an account exports thousands of records overnight, and the events are logged but nobody is alerted.",
+      "scheme": [
+        { "point": "(1) A07 Authentication Failures", "marks": 1, "source": "slides p.61" },
+        { "point": "(1) Can stale sessions or stolen credentials still grant access? Test session invalidation (and MFA, throttling)", "marks": 1, "source": "slides p.61" },
+        { "point": "(2) A10 Mishandling of Exceptional Conditions (fail-open)", "marks": 1, "source": "slides p.64" },
+        { "point": "(2) When a dependency fails, do we deny safely, roll back state and record the event?", "marks": 1, "source": "slides p.64" },
+        { "point": "(3) A09 Security Logging and Alerting Failures", "marks": 1, "source": "slides p.63" },
+        { "point": "(3) Would we see the misuse, and who responds? Test the full event-to-alert path", "marks": 1, "source": "slides p.63" }
+      ],
+      "modelAnswer": "(1) A07 Authentication Failures: the application doesn't reliably maintain who the user is. Ask whether stale sessions or stolen credentials can still grant access, and test that logout invalidates the session. (2) A10 Mishandling of Exceptional Conditions: an outage made the system fail open. Ask whether, when a dependency fails, we deny safely, roll back state and record the event. (3) A09 Security Logging and Alerting Failures: the activity was recorded but nobody was told. Ask whether we would see the misuse and who responds, and test the full path from event to alert.",
+      "mistakes": ["Calling (3) a logging failure because 'logs are missing'. They exist; the alerting failed."]
+    },
+    {
+      "id": "w4-x1",
+      "kind": "scenario",
+      "concepts": ["owasp", "misconfig", "injection"],
+      "title": "Reviewing a parcel-tracking start-up",
+      "case": "A review of ParcelPath, a parcel-tracking start-up, finds the following:\n\n• Anyone signed in can view any parcel's delivery address by changing the tracking number in the API request.\n• The web app uses a JavaScript library version with a known exploitable flaw; nobody tracks which versions are in use.\n• The production server still runs the framework's sample admin console with its default password.\n• Customer names entered in the 'deliver to' field are shown on the courier's page without encoding.\n• If the address-verification service times out, the order is accepted anyway.\n• Password reset asks for 'your first pet's name'.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Map each finding to its OWASP Top 10:2025 category.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Changing the tracking number: A01 Broken Access Control", "marks": 1, "source": "slides p.55" },
+            { "point": "Untracked vulnerable library: A03 Software Supply Chain Failures", "marks": 1, "source": "slides p.57" },
+            { "point": "Sample admin console with default password: A02 Security Misconfiguration", "marks": 1, "source": "slides p.56" },
+            { "point": "Unencoded names on the courier's page: A05 Injection (cross-site scripting)", "marks": 1, "source": "slides p.59" },
+            { "point": "Accepting orders when verification times out: A10 Mishandling of Exceptional Conditions", "marks": 1, "source": "slides p.64" },
+            { "point": "Pet's name reset: A06 Insecure Design (knowable answer treated as proof of identity)", "marks": 1, "source": "slides p.60" }
+          ],
+          "modelAnswer": "Tracking-number access: A01 Broken Access Control. Untracked vulnerable library: A03 Software Supply Chain Failures. Sample admin console with default password: A02 Security Misconfiguration. Unencoded names: A05 Injection (cross-site scripting). Accepting orders on timeout: A10 Mishandling of Exceptional Conditions. Pet's-name reset: A06 Insecure Design, because the workflow treats a knowable answer as proof of identity."
+        },
+        {
+          "label": "b",
+          "prompt": "For three of the findings, describe how you would verify and fix the problem, using the slides' 'ask and verify' questions.",
+          "marks": 9,
+          "scheme": [
+            { "point": "A01 ask: does the server enforce permission on every object and action?", "marks": 1, "source": "slides p.55" },
+            { "point": "A01 verify: test with two separate accounts", "marks": 1, "source": "slides p.55" },
+            { "point": "A01 fix: check on the server that the requester may see this parcel", "marks": 1, "source": "slides p.55" },
+            { "point": "A03 ask: can we trace components, versions and build provenance?", "marks": 1, "source": "slides p.57" },
+            { "point": "A03 fix: replace or upgrade the risky dependency quickly, and keep tracking versions", "marks": 1, "source": "slides p.57" },
+            { "point": "A02 ask: which settings differ from a secure baseline?", "marks": 1, "source": "slides p.56" },
+            { "point": "A02 fix: remove the sample console and default account; test deployed features continuously", "marks": 1, "source": "slides p.56" },
+            { "point": "A05: where can input become instructions? Encode browser output by context", "marks": 1, "source": "slides p.59" },
+            { "point": "A10: when a dependency fails, deny safely, roll back state and record the event", "marks": 1, "source": "slides p.64" },
+            { "point": "A06: what misuse should the workflow prevent? Model it before coding and test the business rule", "marks": 1, "source": "slides p.60" }
+          ],
+          "modelAnswer": "A01: ask whether the server enforces permission on every object and action. Verify by signing in as two separate customers and requesting each other's parcels. Fix by checking on the server, for every request, that the parcel belongs to the requester. A03: ask whether ParcelPath can trace its components, versions and build provenance. List the dependencies and versions, upgrade or replace the vulnerable library quickly, and keep tracking versions. A10: ask whether the system denies safely, rolls back and records the event when a dependency fails. Change the order flow so a verification timeout holds the order and logs the failure instead of accepting it."
+        },
+        {
+          "label": "c",
+          "prompt": "Which finding would you fix first? Justify your choice using risk.",
+          "marks": 3,
+          "scheme": [
+            { "point": "Chooses a defensible finding (e.g. A01 or the default-password console)", "marks": 1, "source": "slides p.11" },
+            { "point": "Justifies with likelihood: how reachable and easy to exploit it is", "marks": 1, "source": "slides p.10" },
+            { "point": "Justifies with impact: what data or access is at risk", "marks": 1, "source": "slides p.10" }
+          ],
+          "modelAnswer": "The tracking-number flaw first. Likelihood is high: any signed-in user can exploit it just by changing a number. Impact is high: it exposes every customer's home address. Together that is a high priority, like the slides' exposed-API example. (The default-password admin console is a strong second, or a defensible first: it is easy to find and could hand over the whole system.)"
+        },
+        {
+          "label": "d",
+          "prompt": "The start-up's founder says: \"Once we fix these six, we've covered the OWASP Top 10, so we're secure.\" Respond.",
+          "marks": 2,
+          "scheme": [
+            { "point": "The Top 10 lists recurring categories and prompts questions; it isn't a complete test", "marks": 1, "source": "slides p.53" },
+            { "point": "The application must still be reviewed, threat-modelled and re-tested as it changes (e.g. no logging and alerting review was done)", "marks": 1, "source": "slides pp.27, 63" }
+          ],
+          "modelAnswer": "The Top 10 is a set of recurring categories that prompt questions; fixing six findings doesn't mean the other categories are covered, or that there's nothing outside the list. ParcelPath hasn't, for example, checked whether it would notice an attack (A09). It still needs its own threat model, reviewed and re-tested as the system changes."
+        }
+      ],
+      "mistakes": ["Calling the pet's-name reset an authentication failure only. The slides use it as their A06 Insecure Design example."]
+    },
+    {
+      "id": "w4-x2",
+      "kind": "scenario",
+      "concepts": ["supply", "owasp"],
+      "title": "Trusting what you install",
+      "case": "A council's IT team installs vendor updates automatically and builds its own web portal from many open-source libraries. After reading about the SolarWinds and Codecov incidents, the head of IT asks how the team should manage software it didn't write.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Summarise what happened in the SolarWinds case and why it was so damaging.",
+          "marks": 3,
+          "scheme": [
+            { "point": "Attackers inserted malicious code into SolarWinds Orion updates", "marks": 1, "source": "slides p.57" },
+            { "point": "Organisations installed the software from a trusted supplier", "marks": 1, "source": "slides p.57" },
+            { "point": "The trusted update route carried the risk into otherwise trusted environments", "marks": 1, "source": "slides p.57" }
+          ],
+          "modelAnswer": "Attackers inserted malicious code into SolarWinds Orion updates. Customers installed those updates because they came from a trusted supplier through the normal update route. The trust that organisations rightly placed in their vendor became the way in, which is why A03 is about dependencies, vendors, builds and update routes."
+        },
+        {
+          "label": "b",
+          "prompt": "How should the team manage the open-source libraries in its portal?",
+          "marks": 4,
+          "scheme": [
+            { "point": "Track components and their versions (know what is in use)", "marks": 1, "source": "slides p.57" },
+            { "point": "Trace build provenance: where each component came from", "marks": 1, "source": "slides p.57" },
+            { "point": "Watch for unsupported libraries or ones with known exploitable flaws", "marks": 1, "source": "slides p.57" },
+            { "point": "Be able to replace a risky dependency quickly", "marks": 1, "source": "slides p.57" }
+          ],
+          "modelAnswer": "Keep an inventory of every library and its version, and record where each came from and how it was built. Monitor them for known exploitable flaws and for libraries that are no longer supported. The slides' example is a forgotten library nobody tracks. And make sure the team can upgrade or replace a risky dependency quickly when a problem is announced."
+        },
+        {
+          "label": "c",
+          "prompt": "Explain how the team could check that a downloaded update or script is authentic and unchanged.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Compare the artifact's hash with a value published by the supplier (as with Codecov)", "marks": 1, "source": "slides p.62" },
+            { "point": "Or check a publisher's digital signature", "marks": 1, "source": "slides p.145" },
+            { "point": "Do this before using or running it", "marks": 1, "source": "slides p.62" },
+            { "point": "Limit: a signature shows who signed it, not that it's safe; in SolarWinds, malicious code arrived through the genuine supplier's updates", "marks": 1, "source": "slides pp.57, 145" }
+          ],
+          "modelAnswer": "Before installing, calculate the file's hash and compare it with the value the supplier published. That's how a customer caught the modified Codecov uploader. A publisher's digital signature can confirm who produced the file. Neither check proves the software is safe, though. A signature shows who signed it, and in SolarWinds the malicious code came through the genuine supplier, so integrity checks are one layer among several."
+        },
+        {
+          "label": "d",
+          "prompt": "Should the council stop automatic updates? Discuss.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Updates are also how vulnerabilities get patched (a prevention control)", "marks": 1, "source": "slides p.16" },
+            { "point": "Stopping updates leaves known flaws unpatched, swapping one risk for another", "marks": 1, "source": "slides p.57" },
+            { "point": "Better: keep updating but verify integrity and track what changed", "marks": 1, "source": "slides p.62" },
+            { "point": "Add detection and response in case a trusted update is malicious (defence in depth)", "marks": 1, "source": "slides p.16" }
+          ],
+          "modelAnswer": "No. Patching is a core prevention control, and stopping updates would leave known flaws open, swapping one risk for a larger one. A better approach is to keep updating while verifying the integrity of what arrives, tracking what changed, and staging updates where possible. Because a trusted update can still be malicious, the council also needs detection and response to notice unusual behaviour afterwards. That is defence in depth."
+        }
+      ],
+      "mistakes": ["Claiming a signed update is guaranteed safe."]
+    }
+  ]
+}

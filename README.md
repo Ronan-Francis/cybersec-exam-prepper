@@ -1,6 +1,6 @@
 # CSSP Exam Prep
 
-Moodle-style revision for ATU COMP09031 Cybersecurity and Secure Programming: 187 multiple-choice-style questions across 10 chapters, 56 concepts and 7 question types, plus a written-exam bank of 42 questions on chapters 11 to 15.
+Moodle-style revision for ATU COMP09031 Cybersecurity and Secure Programming: 187 multiple-choice-style questions across 10 chapters, 56 concepts and 7 question types, plus a written-exam bank of 148 questions (73 quick checks, 45 short answers and 30 scenarios) covering all 15 chapters.
 
 It has four modes, each with its own address (`#quiz`, `#infinite`, `#study`, `#written`) so you can bookmark one:
 
@@ -24,7 +24,7 @@ You need Node 20 or later.
 
 ```sh
 npm start        # serves the site at http://localhost:8080
-npm test         # 57 tests: question bank rules, marking, graph, Infinite mode, written bank and logic, single-file build
+npm test         # 59 tests: question bank rules, marking, graph, Infinite mode, written bank and logic, single-file build
 npm run graph    # rebuilds data/graph.json after you edit questions
 npm run bundle   # writes dist/cssp-exam-prep.html
 ```
@@ -203,7 +203,8 @@ Each scheme point is `{ point, marks, source, extraCredit? }`:
 - the mark ranges
 - that part marks add up
 - that every point has a slide source within the deck
-- that every new concept has a quick check and a deeper question
+- that every concept, from the lecture bank or a written topic, has a quick check and a deeper question
+- that no question asks about the fine internals the lecturer treats as awareness only (the same list as the multiple-choice bank)
 
 ## The question graph
 

@@ -1,0 +1,254 @@
+{
+  "chapter": 2,
+  "name": "Threat modelling",
+  "slides": "pp. 20–35",
+  "questions": [
+    {
+      "id": "w2-d1",
+      "kind": "diagnostic",
+      "concepts": ["fourq"],
+      "marks": 4,
+      "prompt": "List the Four Questions of threat modelling and say what each one produces.",
+      "scheme": [
+        { "point": "Q1: What are we working on? (What is being examined?) produces a defined scope", "marks": 1, "source": "slides pp.23–24" },
+        { "point": "Q2: What can go wrong? produces threats (e.g. using STRIDE)", "marks": 1, "source": "slides pp.23, 25" },
+        { "point": "Q3: What are we going to do about it? (How will identified threats be addressed?) produces responses", "marks": 1, "source": "slides pp.23, 26" },
+        { "point": "Q4: Did we do a good enough job? (Was the analysis effective?) produces a review of coverage and evidence", "marks": 1, "source": "slides pp.23, 27" }
+      ],
+      "modelAnswer": "1) What are we working on? This defines the scope: components, data flows and where trust or privilege changes. 2) What can go wrong? This identifies threats, for example with STRIDE. 3) What are we going to do about it? This selects and records a response to each threat. 4) Did we do a good enough job? This reviews coverage, checks the responses were implemented, and revisits the model when the system changes.",
+      "mistakes": ["Starting with threats before defining the scope. The slides put scope first."]
+    },
+    {
+      "id": "w2-d2",
+      "kind": "diagnostic",
+      "concepts": ["stride"],
+      "marks": 4,
+      "prompt": "What does each letter of STRIDE stand for, and which security property does each threaten? What doesn't STRIDE do?",
+      "scheme": [
+        { "point": "Spoofing → authentication (authenticity of identity); Tampering → integrity", "marks": 1, "source": "slides pp.29–30" },
+        { "point": "Repudiation → accountability; Information disclosure → confidentiality", "marks": 1, "source": "slides pp.31–32" },
+        { "point": "Denial of service → availability; Elevation of privilege → authorisation", "marks": 1, "source": "slides pp.33–34" },
+        { "point": "STRIDE identifies threats but doesn't prioritise them: likelihood, impact and priority need a separate risk assessment", "marks": 1, "source": "slides p.28" }
+      ],
+      "modelAnswer": "Spoofing threatens authentication (a false identity claim). Tampering threatens integrity (unauthorised changes to data, code or configuration). Repudiation threatens accountability (an action can be denied because there's no reliable evidence). Information disclosure threatens confidentiality. Denial of service threatens availability. Elevation of privilege threatens authorisation (gaining permissions beyond your role). STRIDE helps you find threats, but it doesn't rank them: likelihood, impact and priority need a separate risk assessment.",
+      "mistakes": ["Pairing repudiation with integrity. It's about accountability: proving who did what."]
+    },
+    {
+      "id": "w2-d3",
+      "kind": "diagnostic",
+      "concepts": ["models"],
+      "marks": 3,
+      "prompt": "What should be recorded when defining the scope of a threat model, and when should the model be updated?",
+      "scheme": [
+        { "point": "Elements: components such as users, services, data, devices and dependencies", "marks": 1, "source": "slides p.24" },
+        { "point": "Interactions: how data moves between them and where trust or privilege changes, plus assumptions", "marks": 1, "source": "slides p.24" },
+        { "point": "Update the model when data, trust or privilege changes", "marks": 1, "source": "slides p.27" }
+      ],
+      "modelAnswer": "The scope records the elements (users, services, data, devices and dependencies), the interactions between them (how data moves, and where trust or privilege changes, which are the trust boundaries) and any assumptions. The model is kept up to date: it should be revisited whenever data, trust or privilege changes in the system.",
+      "mistakes": ["Drawing only the components and leaving out the data flows and trust boundaries."]
+    },
+    {
+      "id": "w2-d4",
+      "kind": "diagnostic",
+      "concepts": ["responses"],
+      "marks": 4,
+      "prompt": "What makes a good threat statement? What are the three kinds of response, and what must be recorded?",
+      "scheme": [
+        { "point": "A threat statement names actor + action + target + consequence (a category alone isn't enough)", "marks": 1, "source": "slides p.35" },
+        { "point": "Change: modify the design to remove the feature, path or assumption that creates the threat (eliminate)", "marks": 1, "source": "slides p.26" },
+        { "point": "Control: reduce the risk by preventing, detecting or limiting the outcome (mitigate)", "marks": 1, "source": "slides p.26" },
+        { "point": "Record: the decision, owner, rationale and any accepted residual risk (accept)", "marks": 1, "source": "slides p.26" }
+      ],
+      "modelAnswer": "A good threat statement names the actor, the action, the target and the consequence, for example 'An authenticated user changes the record ID and reads another user's profile', rather than just 'broken access control'. Responses are to change the design to remove the cause (eliminate), add a control that prevents, detects or limits the outcome (mitigate), and record the decision with its owner, rationale and any accepted residual risk (accept).",
+      "mistakes": ["Writing a category name as the threat statement."]
+    },
+    {
+      "id": "w2-d5",
+      "kind": "diagnostic",
+      "concepts": ["lifecycle"],
+      "marks": 4,
+      "prompt": "What security activity belongs in each of the four lifecycle stages?",
+      "scheme": [
+        { "point": "Requirements: define security objectives and constraints", "marks": 1, "source": "slides p.21" },
+        { "point": "Design: analyse threats and select controls", "marks": 1, "source": "slides p.21" },
+        { "point": "Implementation: apply and test the selected controls", "marks": 1, "source": "slides p.21" },
+        { "point": "Operation: monitor changes and reassess risk", "marks": 1, "source": "slides p.21" }
+      ],
+      "modelAnswer": "Requirements: define the security objectives and constraints. Design: analyse threats and select controls. Implementation: build and test the controls that were selected. Operation: monitor changes and reassess risk. Security runs through the whole lifecycle rather than being added at the end.",
+      "mistakes": ["Leaving out operation. Risk keeps changing after release."]
+    },
+    {
+      "id": "w2-s1",
+      "kind": "short",
+      "concepts": ["responses", "stride"],
+      "marks": 6,
+      "prompt": "A review lists one threat as \"Broken access control\" on a school's parent portal, where parents view their child's reports at /reports?student=1043. Rewrite it as a proper threat statement, classify it with STRIDE, and propose a response of each kind (change, control, record).",
+      "scheme": [
+        { "point": "Explains that a category alone doesn't describe the specific failure", "marks": 1, "source": "slides p.35" },
+        { "point": "Statement with actor + action + target + consequence, e.g. 'A signed-in parent changes the student ID and reads another child's report'", "marks": 1, "source": "slides p.35" },
+        { "point": "Classifies it as information disclosure (confidentiality), the changed-object-ID example", "marks": 1, "source": "slides p.32" },
+        { "point": "Change: e.g. derive the allowed students from the parent's session on the server rather than trusting the ID in the URL", "marks": 1, "source": "slides p.26" },
+        { "point": "Control: e.g. a server-side ownership check on every request, or logging and alerting on denied access", "marks": 1, "source": "slides p.26" },
+        { "point": "Record: the decision, owner, rationale and any residual risk accepted", "marks": 1, "source": "slides p.26" }
+      ],
+      "modelAnswer": "'Broken access control' names a category, not a failure. A threat statement would be: 'A signed-in parent changes the student number in the report URL and reads another child's school report.' That is information disclosure, which threatens confidentiality. Change: stop trusting the URL, so the server only lists the children linked to the parent's account. Control: check on every request that the requested student belongs to the signed-in parent, and log denied attempts. Record: write down the decision, who owns it, why, and any residual risk accepted.",
+      "mistakes": ["Proposing 'use random IDs' as the fix. Hard-to-guess IDs aren't a permission check."]
+    },
+    {
+      "id": "w2-s2",
+      "kind": "short",
+      "concepts": ["stride"],
+      "marks": 8,
+      "prompt": "Classify each event with a STRIDE category and the property it threatens: (1) an attacker reuses a stolen session token and is treated as the account holder; (2) a user changes an account ID in a request and updates someone else's record; (3) an administrator deletes a record and the system keeps no trustworthy log; (4) repeated large uploads fill the storage so legitimate submissions fail.",
+      "scheme": [
+        { "point": "(1) Spoofing", "marks": 1, "source": "slides p.29" },
+        { "point": "(1) Authentication (authenticity of identity)", "marks": 1, "source": "slides p.29" },
+        { "point": "(2) Tampering", "marks": 1, "source": "slides p.30" },
+        { "point": "(2) Integrity", "marks": 1, "source": "slides p.30" },
+        { "point": "(3) Repudiation", "marks": 1, "source": "slides p.31" },
+        { "point": "(3) Accountability", "marks": 1, "source": "slides p.31" },
+        { "point": "(4) Denial of service (resource exhaustion)", "marks": 1, "source": "slides p.33" },
+        { "point": "(4) Availability", "marks": 1, "source": "slides p.33" }
+      ],
+      "modelAnswer": "(1) Spoofing: the attacker presents a false identity with stolen identity evidence, threatening authentication. (2) Tampering: data is changed without authorisation, threatening integrity. (3) Repudiation: without a protected log linked to an identity, nobody can prove who deleted the record, threatening accountability. (4) Denial of service by resource exhaustion: a finite resource (storage) is used up, threatening availability.",
+      "mistakes": ["Calling (2) elevation of privilege. The user's role doesn't change; they change data they shouldn't."]
+    },
+    {
+      "id": "w2-s3",
+      "kind": "short",
+      "concepts": ["lifecycle", "fourq"],
+      "marks": 5,
+      "prompt": "Explain why threat modelling should happen during design rather than after release, and why it is never 'finished'.",
+      "scheme": [
+        { "point": "A widely cited estimate puts fixing a defect after delivery at up to 100 times the cost of fixing it in requirements and design", "marks": 1, "source": "slides p.21" },
+        { "point": "Caveat: the multiplier isn't universal and varies by system, defect and context", "marks": 1, "source": "slides p.21" },
+        { "point": "Design is where threats are analysed and controls selected, so a design change can remove a threat entirely", "marks": 1, "source": "slides pp.21, 26" },
+        { "point": "Threat modelling is maintained: the model is updated when the system changes", "marks": 1, "source": "slides p.22" },
+        { "point": "Q4 revisits the model when data, trust or privilege changes, and in operation risk is reassessed", "marks": 1, "source": "slides pp.21, 27" }
+      ],
+      "modelAnswer": "Fixing a problem in design is far cheaper: a widely cited estimate puts fixing a defect after delivery at up to 100 times the cost of fixing it in requirements and design, although that multiplier varies by system and defect. In design you can still change the design and remove a threat altogether, instead of bolting on controls later. The model is never finished, because systems change: the fourth question asks whether the analysis is still good enough, and the model must be updated whenever data, trust or privilege changes, with risk reassessed during operation.",
+      "mistakes": ["Presenting '100 times' as an exact law."]
+    },
+    {
+      "id": "w2-x1",
+      "kind": "scenario",
+      "concepts": ["fourq", "models", "stride", "responses"],
+      "title": "Campus Print",
+      "case": "A university is building Campus Print. Students sign in, upload documents through a web page, and pay with print credits. Uploaded files go to a print queue server. Staff use an admin page to refund credits. Payments for topping up credits go through an external payment provider.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Answer the first of the Four Questions for Campus Print: define the scope.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Components: students, staff, web app, print queue server, credits data, payment provider", "marks": 1, "source": "slides p.24" },
+            { "point": "Data flows: upload to web app to print queue; top-up through the payment provider; refunds from the admin page", "marks": 1, "source": "slides p.24" },
+            { "point": "Trust boundary: student browser to web app (untrusted input)", "marks": 1, "source": "slides p.24" },
+            { "point": "Trust or privilege change: staff admin functions vs student functions; the external payment provider boundary", "marks": 1, "source": "slides p.24" },
+            { "point": "Records assumptions (e.g. the payment provider confirms payments; staff accounts are managed by the university)", "marks": 1, "source": "slides p.24" }
+          ],
+          "modelAnswer": "Components: students, staff, the web application, the print queue server, the credits database and the external payment provider. Data flows: documents go from the student's browser to the web app to the print queue; top-up payments go through the provider and confirmations come back; refunds come from the admin page into the credits database. Trust changes where student input enters the web app, where staff privileges begin (the admin page), and at the payment provider. Assumptions are recorded too, such as that the provider's confirmation is authentic."
+        },
+        {
+          "label": "b",
+          "prompt": "Write four threat statements for Campus Print, each from a different STRIDE category.",
+          "marks": 8,
+          "scheme": [
+            { "point": "Statement 1 names an actor, action, target and consequence", "marks": 1, "source": "slides p.35" },
+            { "point": "Statement 2 names an actor, action, target and consequence", "marks": 1, "source": "slides p.35" },
+            { "point": "Statement 3 names an actor, action, target and consequence", "marks": 1, "source": "slides p.35" },
+            { "point": "Statement 4 names an actor, action, target and consequence", "marks": 1, "source": "slides p.35" },
+            { "point": "Statement 1 is correctly classified, in a category not used by the other statements", "marks": 1, "source": "slides pp.28–34" },
+            { "point": "Statement 2 is correctly classified, in a category not used by the other statements", "marks": 1, "source": "slides pp.28–34" },
+            { "point": "Statement 3 is correctly classified, in a category not used by the other statements", "marks": 1, "source": "slides pp.28–34" },
+            { "point": "Statement 4 is correctly classified, in a category not used by the other statements", "marks": 1, "source": "slides pp.28–34" }
+          ],
+          "modelAnswer": "Spoofing: 'An attacker sends a forged payment confirmation to the top-up endpoint and receives credits without paying.' Tampering: 'A student edits the page count in the print request and is charged for fewer pages.' Denial of service: 'A student uploads many very large files, filling the print queue so other students' jobs fail before a deadline.' Elevation of privilege: 'A student calls the refund endpoint directly and adds credits to their own account, because the server doesn't check the staff role.'"
+        },
+        {
+          "label": "c",
+          "prompt": "For two of your threats, choose and justify a response, using change, control or record.",
+          "marks": 4,
+          "scheme": [
+            { "point": "A suitable response to the first threat, identified as change, control or record", "marks": 1, "source": "slides p.26" },
+            { "point": "Justification for it", "marks": 1, "source": "slides p.26" },
+            { "point": "A suitable response to the second threat, identified as change, control or record", "marks": 1, "source": "slides p.26" },
+            { "point": "Includes recording the owner, rationale and any accepted residual risk", "marks": 1, "source": "slides p.26" }
+          ],
+          "modelAnswer": "Page-count tampering: change the design so the server counts pages from the stored file and never trusts the browser's figure, which removes the path. Large-upload DoS: control it with size limits and per-student queue quotas, which limit rather than eliminate the threat. For each, record the decision, the owner (e.g. the print-service team lead), the reason, and any residual risk accepted, such as 'a student can still fill their own quota'."
+        },
+        {
+          "label": "d",
+          "prompt": "How should the team answer the fourth question?",
+          "marks": 3,
+          "scheme": [
+            { "point": "Coverage: was the scope complete (boundaries, threats, assumptions)?", "marks": 1, "source": "slides p.27" },
+            { "point": "Evidence: verify the responses were implemented in the design, code and tests", "marks": 1, "source": "slides p.27" },
+            { "point": "Revisit: update the model when data, trust or privilege changes (e.g. a new payment method)", "marks": 1, "source": "slides p.27" }
+          ],
+          "modelAnswer": "Check coverage: did the scope include every component, flow and assumption, such as the refund path? Check evidence: are the chosen responses really in the design, code and tests (for example a test that a student can't call the refund endpoint)? And revisit: plan to update the model when data, trust or privilege changes, such as adding a new payment method or letting departments print for free."
+        }
+      ],
+      "mistakes": ["Listing STRIDE words without actors, actions or consequences."]
+    },
+    {
+      "id": "w2-x2",
+      "kind": "scenario",
+      "concepts": ["models", "stride", "responses", "lifecycle"],
+      "title": "An out-of-date threat model",
+      "case": "A bank's budgeting app was threat-modelled two years ago. Since then the team has added an offline mode that stores transactions on the phone, and a third-party analytics library that sends usage events to an outside company. Nobody has updated the threat model.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain why the model must be revisited, linking each change to what changed in the system.",
+          "marks": 4,
+          "scheme": [
+            { "point": "The model must be updated when data, trust or privilege changes", "marks": 1, "source": "slides p.27" },
+            { "point": "Offline mode changes where data is stored: sensitive data now sits on the device", "marks": 1, "source": "slides p.24" },
+            { "point": "The analytics library adds a dependency and a new data flow across a trust boundary to an outside company", "marks": 1, "source": "slides pp.14, 24" },
+            { "point": "Threat modelling is maintained: an outdated model gives false confidence", "marks": 1, "source": "slides p.22" }
+          ],
+          "modelAnswer": "A threat model has to be maintained: the slides say to update it when data, trust or privilege changes, and both changes do that. Offline mode moves transaction data onto the phone, a new place where it can be read or altered. The analytics library is a new dependency, and it creates a new data flow to an outside company, crossing a trust boundary. A two-year-old model gives false confidence because it describes a system that no longer exists."
+        },
+        {
+          "label": "b",
+          "prompt": "Use STRIDE to identify one threat introduced by each change.",
+          "marks": 4,
+          "scheme": [
+            { "point": "A valid offline-mode threat, e.g. information disclosure of stored transactions on a lost phone", "marks": 1, "source": "slides p.32" },
+            { "point": "Correct category and property for it", "marks": 1, "source": "slides pp.28–34" },
+            { "point": "A valid analytics threat, e.g. information disclosure of financial details in usage events, or tampering via a compromised library", "marks": 1, "source": "slides pp.30, 32" },
+            { "point": "Correct category and property for it", "marks": 1, "source": "slides pp.28–34" }
+          ],
+          "modelAnswer": "Offline mode: 'Someone who finds an unlocked or lost phone reads the stored transactions': information disclosure, threatening confidentiality. (Or tampering: a user edits the stored data before it syncs.) Analytics: 'The analytics library sends account balances in usage events to the outside company': information disclosure, threatening confidentiality."
+        },
+        {
+          "label": "c",
+          "prompt": "STRIDE has found threats. How should the team decide which to deal with first?",
+          "marks": 4,
+          "scheme": [
+            { "point": "STRIDE doesn't prioritise; a separate risk assessment is needed", "marks": 1, "source": "slides p.28" },
+            { "point": "Assess the likelihood that the threat can exploit the weakness", "marks": 1, "source": "slides p.10" },
+            { "point": "Assess the impact if it happens", "marks": 1, "source": "slides p.10" },
+            { "point": "Combine them qualitatively to set priority, not as a precise measurement", "marks": 1, "source": "slides p.10" }
+          ],
+          "modelAnswer": "STRIDE only identifies threats; priority needs a separate risk assessment. For each threat, the team judges likelihood (how plausible it is that this threat can exploit this weakness) and impact (how serious the consequence would be), then combines them qualitatively to rank the threats. Financial data leaving the bank through analytics might rank highest because it is likely and serious."
+        },
+        {
+          "label": "d",
+          "prompt": "Who should be involved in the review, and what must be recorded for each decision?",
+          "marks": 3,
+          "scheme": [
+            { "point": "Multidisciplinary: different technical perspectives (e.g. mobile, backend, security, privacy)", "marks": 1, "source": "slides p.22" },
+            { "point": "Record the decision and its owner", "marks": 1, "source": "slides p.26" },
+            { "point": "Record the rationale and any accepted residual risk", "marks": 1, "source": "slides p.26" }
+          ],
+          "modelAnswer": "Threat modelling is multidisciplinary, so the review should bring in the mobile developers, backend team, security and whoever manages the analytics contract. Each decision is recorded with an owner, the reasoning, and any residual risk the bank accepts, so the next review can check it."
+        }
+      ],
+      "mistakes": ["Using STRIDE to decide priority."]
+    }
+  ]
+}

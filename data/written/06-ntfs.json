@@ -1,0 +1,273 @@
+{
+  "chapter": 6,
+  "name": "NTFS security analysis",
+  "slides": "pp. 81–111",
+  "note": "Explain cluster and slack ideas in words; worked arithmetic isn't asked for.",
+  "questions": [
+    {
+      "id": "w6-d1",
+      "kind": "diagnostic",
+      "concepts": ["ntfs"],
+      "marks": 4,
+      "prompt": "Describe the storage layers from a disk down to a file's record in NTFS, and name the three layers of file-system analysis.",
+      "scheme": [
+        { "point": "A disk holds a partition map and partitions; a partition holds a file-system volume", "marks": 1, "source": "slides p.85" },
+        { "point": "In NTFS, each file is described by a record in the Master File Table (name, metadata, data)", "marks": 1, "source": "slides pp.85, 90" },
+        { "point": "Analysis layers: names and records; content and allocation", "marks": 1, "source": "slides p.83" },
+        { "point": "Changes and context: timestamps, journals and application logs", "marks": 1, "source": "slides p.83" }
+      ],
+      "modelAnswer": "A disk image contains a partition map and partitions, and a partition holds a file-system volume. Inside an NTFS volume, each file is described by a record in the Master File Table, which holds its name (how it links into a directory), its metadata (properties, times, allocation state) and its data (one or more streams). Analysis works in three layers: names and records (how a directory entry leads to a file record), content and allocation (where the bytes are and whether they're still available), and changes and context (timestamps, journals and application logs that help reconstruct the sequence).",
+      "mistakes": ["Assuming the file-system records alone explain why a change happened."]
+    },
+    {
+      "id": "w6-d2",
+      "kind": "diagnostic",
+      "concepts": ["clusters"],
+      "marks": 3,
+      "prompt": "In words, explain why a file's allocated space is usually larger than its size, and what a run list records.",
+      "scheme": [
+        { "point": "Space is allocated in whole clusters (blocks of volume space)", "marks": 1, "source": "slides pp.86, 94" },
+        { "point": "So the last cluster usually has unused space beyond the logical end of the file (slack), which may be zeroed or hold residual bytes", "marks": 1, "source": "slides p.86" },
+        { "point": "A run list records which clusters hold each part of the file; runs group consecutive clusters and the file may be scattered", "marks": 1, "source": "slides pp.93–94" }
+      ],
+      "modelAnswer": "A volume allocates space in whole clusters, so a file that doesn't exactly fill its last cluster leaves unused space after its logical end: slack. That slack may be zeroed or may contain residual bytes from earlier data. For larger (nonresident) files, the file record holds a run list: each run is a start position and a number of consecutive clusters, so the list shows where every part of the file is, even when the parts are scattered across the volume.",
+      "mistakes": ["Working through slack sums instead of explaining the idea in words, which is what the question asks for."]
+    },
+    {
+      "id": "w6-d3",
+      "kind": "diagnostic",
+      "concepts": ["timestamps"],
+      "marks": 3,
+      "prompt": "NTFS records several timestamps for a file. Why should they be treated as fields to corroborate rather than as conclusions?",
+      "scheme": [
+        { "point": "There are created, modified (last write), record changed and accessed times, which update in different ways", "marks": 1, "source": "slides p.96" },
+        { "point": "Some can be preserved or set by software (e.g. creation time kept during a copy or restore, or set through ordinary APIs); access updates may be delayed or disabled", "marks": 1, "source": "slides pp.96–97" },
+        { "point": "NTFS keeps more than one set of timestamps, which may differ or lag; differences need corroboration (tested operations, application logs) before attributing a cause", "marks": 1, "source": "slides pp.97–98" }
+      ],
+      "modelAnswer": "A file has a created time, a last-write time, a record-changed time and an accessed time, and each updates differently. The creation value can be preserved or set by software, a metadata change can update the record time without any content edit, and access updates may be delayed or disabled. NTFS also keeps a second set of timestamps alongside the file name, which can update differently and lag. So a difference between timestamps is something to investigate, by testing copy, rename or restore behaviour and checking application logs, not evidence of tampering on its own.",
+      "mistakes": ["Treating an odd creation time as proof of deliberate tampering."]
+    },
+    {
+      "id": "w6-d4",
+      "kind": "diagnostic",
+      "concepts": ["journal"],
+      "marks": 3,
+      "prompt": "What does the NTFS change journal record, and why should a file be tracked by its file reference rather than its name?",
+      "scheme": [
+        { "point": "It keeps records describing changes to files and directories, useful for creation, rename and deletion sequences (retention is limited)", "marks": 1, "source": "slides p.102" },
+        { "point": "Each record has a file reference, parent reference, name, timestamp and reason flags", "marks": 1, "source": "slides p.103" },
+        { "point": "Names change on rename while the file reference stays the same, and the sequence number distinguishes a reused record", "marks": 1, "source": "slides p.92" }
+      ],
+      "modelAnswer": "The change journal keeps records describing changes to files and directories, useful for reconstructing creation, rename and deletion sequences, though retention is limited. Each record gives a USN to order it, a timestamp, the file and parent references, the name and reason flags such as RENAME_OLD_NAME. Names change when a file is renamed, but the file reference stays the same. When a record is reused for a new file, its sequence number changes. Tracking by volume, record number and sequence number follows the same file through renames without confusing it with a later file.",
+      "mistakes": ["Tracking 'report.csv' by name across a rename."]
+    },
+    {
+      "id": "w6-d5",
+      "kind": "diagnostic",
+      "concepts": ["recovery"],
+      "marks": 4,
+      "prompt": "After an NTFS file is deleted, what may survive? What reduces the chance of recovery?",
+      "scheme": [
+        { "point": "The file record is marked not in use, but old attributes (name, run list, timestamps) may still be present", "marks": 1, "source": "slides p.99" },
+        { "point": "Its clusters become available for reuse; content may remain until overwritten", "marks": 1, "source": "slides p.99" },
+        { "point": "Three possible results: record and content (reconstruct); record only (activity supported); content fragments only (carving may recover parts)", "marks": 1, "source": "slides p.100" },
+        { "point": "TRIM or discard, reuse, encryption and fragmentation limit recovery; deletion guarantees neither recovery nor erasure", "marks": 1, "source": "slides p.100" }
+      ],
+      "modelAnswer": "Deleting a file marks its record as not in use, but old attributes (its name, run list and timestamps) may remain, and its clusters become available for reuse while still holding the old bytes. Results vary: with both record and content you can reconstruct the file; with only the record you can still support that the file existed and what happened to it; with only content fragments, carving may recover parts but names and times are lost. Reuse, TRIM or discard, encryption and fragmentation all reduce what survives. Deletion never guarantees either recovery or erasure.",
+      "mistakes": ["Saying deleted files are always recoverable, or always gone."]
+    },
+    {
+      "id": "w6-d6",
+      "kind": "diagnostic",
+      "concepts": ["attribution"],
+      "marks": 3,
+      "prompt": "A file-system record shows a report was renamed and deleted. Why can't you conclude who did it?",
+      "scheme": [
+        { "point": "The journal records what happened to the data but doesn't identify the responsible process or person", "marks": 1, "source": "slides pp.104–105" },
+        { "point": "Application context is needed: was the software meant to rename or remove this output (e.g. a cleanup task)?", "marks": 1, "source": "slides pp.82, 105" },
+        { "point": "A service account isn't automatically the human requester; correlate time, host, path and identity across sources", "marks": 1, "source": "slides p.106" }
+      ],
+      "modelAnswer": "The journal can associate the old and new names with the same file reference and show it was deleted, but it doesn't identify which process did it, let alone which person. Renaming doesn't even show the content changed. You need application context, such as whether a cleanup task was designed to rename and remove the output, and other sources like application audit records and process telemetry. Even then, an action under a service account isn't automatically the human who requested it, so identities must be corroborated before naming anyone.",
+      "mistakes": ["Naming the logged-in user as responsible."]
+    },
+    {
+      "id": "w6-s1",
+      "kind": "short",
+      "tool": "choose-tool",
+      "concepts": ["ntfs", "journal"],
+      "marks": 6,
+      "prompt": "For each task, choose a tool from the lecture and explain what it does and what you should check: (1) browsing a training volume's files, attributes and deleted entries; (2) turning exported $MFT and change-journal files into fields you can sort and correlate; (3) checking a single file for named streams.",
+      "scheme": [
+        { "point": "(1) Autopsy", "marks": 1, "source": "slides p.84" },
+        { "point": "(1) Shows filenames, attributes, streams and retained deleted entries", "marks": 1, "source": "slides p.84" },
+        { "point": "(2) MFTECmd", "marks": 1, "source": "slides p.109" },
+        { "point": "(2) Decodes supported NTFS artefacts into CSV fields; check supported inputs, output fields, time settings, parsing errors and version", "marks": 1, "source": "slides pp.107, 109" },
+        { "point": "(3) PowerShell Get-Item -Stream * (and Get-Content -Stream to read one) or Sysinternals Streams", "marks": 1, "source": "slides pp.50, 101" },
+        { "point": "(3) A stream's name and presence don't establish malicious intent", "marks": 1, "source": "slides p.101" }
+      ],
+      "modelAnswer": "(1) Autopsy: it gives a view of the volume's filenames, attributes, streams and retained deleted entries, a good way to inspect a supplied training volume. (2) MFTECmd: it decodes exported $MFT and change-journal data into CSV fields you can sort and correlate. Check which inputs and fields your version supports, its time settings, and any parsing errors, and keep the source rows behind each result. (3) PowerShell's Get-Item with -Stream * lists a file's streams, and Get-Content with -Stream reads one; Sysinternals Streams does the same job. Remember that a stream's existence alone doesn't show intent.",
+      "mistakes": ["Trusting tool output without checking the version and parsing errors."]
+    },
+    {
+      "id": "w6-s2",
+      "kind": "short",
+      "tool": "read-output",
+      "concepts": ["timestamps", "attribution"],
+      "marks": 5,
+      "prompt": "A file record shows that the usual creation time is 1 September, but the second set of timestamps NTFS keeps with the file name shows creation on 28 September, and the last-write time is also 28 September. Give possible explanations, and say what you would check before drawing a conclusion.",
+      "scheme": [
+        { "point": "Explanation: metadata preserved during a copy or restore", "marks": 1, "source": "slides p.98" },
+        { "point": "Explanation: application behaviour", "marks": 1, "source": "slides p.98" },
+        { "point": "Explanation: deliberate timestamp alteration (the usual set can be set through ordinary Windows APIs)", "marks": 1, "source": "slides pp.97–98" },
+        { "point": "Check: inspect creation and basic-information-change records in the journal, and compare with application logs", "marks": 1, "source": "slides p.98" },
+        { "point": "No mechanism is established yet: test relevant copy, rename or restore operations before attributing a cause", "marks": 1, "source": "slides pp.97–98" }
+      ],
+      "modelAnswer": "The second timestamp set suggests the file arrived on this volume on 28 September, while the usual creation value says 1 September. Possible explanations are that a copy or restore preserved the original creation time, that the application set it, or that someone deliberately altered it, since the usual set can be changed through ordinary Windows APIs. Before concluding anything, check the change journal for creation and basic-information-change records, compare with application logs around 28 September, and test whether the relevant copy or restore operation produces this pattern. Until then it's an inconsistency to investigate, not proof of tampering.",
+      "mistakes": ["Calling it timestomping straight away."]
+    },
+    {
+      "id": "w6-s3",
+      "kind": "short",
+      "concepts": ["recovery", "clusters"],
+      "marks": 5,
+      "prompt": "Explain why recovering a deleted file can be harder on FAT32 than on NTFS, and why neither file system guarantees recovery.",
+      "scheme": [
+        { "point": "FAT32 follows a cluster chain in the File Allocation Table from the directory entry's first cluster", "marks": 1, "source": "slides p.87" },
+        { "point": "On deletion the entry is marked available and the chain can be released, losing the links between fragments (their order)", "marks": 1, "source": "slides p.88" },
+        { "point": "NTFS may retain the unused file record with its run list, name and timestamps", "marks": 1, "source": "slides p.99" },
+        { "point": "In both, content survives only until clusters are reallocated", "marks": 1, "source": "slides pp.88, 99" },
+        { "point": "TRIM or discard and encryption can remove the opportunity; recovery must be tested on the collected image", "marks": 1, "source": "slides pp.88, 100" }
+      ],
+      "modelAnswer": "FAT32 finds a file's content by starting at the first cluster in the directory entry and following a chain through the File Allocation Table. On deletion the entry becomes available and the chain can be released, so even if the bytes survive there may be no way to tell which fragment followed which. NTFS may keep the unused file record, whose run list still says where the content was, along with the name and timestamps. In both, the content only survives until the clusters are reused, and TRIM or discard and encryption can remove it sooner. Recovery must be tested on the collected image.",
+      "mistakes": ["Assuming a deleted file's bytes are wiped immediately."]
+    },
+    {
+      "id": "w6-x1",
+      "kind": "scenario",
+      "tool": "read-output",
+      "concepts": ["journal", "attribution", "ntfs"],
+      "title": "The missing payroll export",
+      "case": "A payroll application writes C:\\Payroll\\export.csv each night. This morning the file is missing. An analyst has parsed the change journal and pulled one record from the application's audit export.",
+      "exhibit": {
+        "caption": "Parsed records (UTC)",
+        "lines": [
+          "USN      TIME      FILE REF  PARENT   NAME        REASON",
+          "771200   02:00:05  5120:3    300:1    export.csv  FILE_CREATE",
+          "771456   02:00:41  5120:3    300:1    export.csv  RENAME_OLD_NAME",
+          "771520   02:00:41  5120:3    300:1    ~pay01.tmp  RENAME_NEW_NAME",
+          "771904   02:30:00  5120:3    300:1    ~pay01.tmp  FILE_DELETE",
+          "",
+          "Application audit: 2026-12-12T02:00:40Z action=export.complete job=n-112",
+          "                   path=C:\\Payroll\\export.csv account=payroll-svc"
+        ]
+      },
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Reconstruct what happened to the file from the journal records.",
+          "marks": 5,
+          "scheme": [
+            { "point": "The file was created as export.csv at 02:00:05", "marks": 1, "source": "slides pp.102–103" },
+            { "point": "The RENAME_OLD_NAME and RENAME_NEW_NAME pair shows it was renamed to ~pay01.tmp at 02:00:41", "marks": 1, "source": "slides pp.103–104" },
+            { "point": "The same file reference (5120:3) shows it is one file throughout", "marks": 1, "source": "slides pp.92, 104" },
+            { "point": "It stayed in the same parent directory (300:1)", "marks": 1, "source": "slides p.104" },
+            { "point": "It was deleted at 02:30 under its new name", "marks": 1, "source": "slides p.105" }
+          ],
+          "modelAnswer": "At 02:00:05 a file was created as export.csv. At 02:00:41 a rename pair (RENAME_OLD_NAME, then RENAME_NEW_NAME) shows it was renamed to ~pay01.tmp in the same directory (parent 300:1). The file reference stays 5120:3 throughout, so it's one file, not a new one. At 02:30 that file was deleted under its new name. The USNs give the order within the journal."
+        },
+        {
+          "label": "b",
+          "prompt": "What does the application audit record add, and what does it not show?",
+          "marks": 5,
+          "scheme": [
+            { "point": "It reports an export completing for that path just before the rename", "marks": 1, "source": "slides p.106" },
+            { "point": "It links the file to a job ID (n-112) and the service account payroll-svc", "marks": 1, "source": "slides p.106" },
+            { "point": "A service account isn't automatically the human requester", "marks": 1, "source": "slides p.106" },
+            { "point": "The journal doesn't identify the process that renamed or deleted the file", "marks": 1, "source": "slides p.105" },
+            { "point": "Confirm clock settings and the reliability of each source before correlating", "marks": 1, "source": "slides p.106" }
+          ],
+          "modelAnswer": "The audit record reports export.complete for that exact path at 02:00:40, under the payroll-svc service account and job n-112, just before the rename. That ties the file to the application's nightly job. It doesn't show who or what renamed and deleted the file: the journal doesn't identify the process, and payroll-svc is a service account, not necessarily a person. Before linking the sources, confirm both clocks are reliable."
+        },
+        {
+          "label": "c",
+          "prompt": "Give two possible explanations for what happened, and how you would test each.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Explanation 1: the application's own cleanup behaviour (rename to .tmp, then remove)", "marks": 1, "source": "slides pp.82, 105" },
+            { "point": "Test: check job details and cleanup settings: was it designed to do this?", "marks": 1, "source": "slides p.106" },
+            { "point": "Explanation 2: another process or person removed the output", "marks": 1, "source": "slides p.82" },
+            { "point": "Test: process and file telemetry around 02:00:41 and 02:30", "marks": 1, "source": "slides p.106" },
+            { "point": "Correlate time, host, path and identity across sources", "marks": 1, "source": "slides p.106" },
+            { "point": "Check the unused file record for retained attributes (final name) and whether content is recoverable", "marks": 1, "source": "slides pp.99, 105" }
+          ],
+          "modelAnswer": "First, the application may be doing this itself: the '~pay01.tmp' name hints at a cleanup step that renames finished output to a temporary name and removes it later. Test this by reading the job's details and the cleanup settings, and by checking whether other nights show the same pattern. Second, another process or a person may have removed it. Test this with process and file telemetry around 02:00:41 and 02:30, correlating time, host, path and identity. Either way, check the unused file record (it may keep the final name) and whether the content clusters are still recoverable."
+        },
+        {
+          "label": "d",
+          "prompt": "What should the payroll application's developers change, based on these findings?",
+          "marks": 4,
+          "scheme": [
+            { "point": "Distinguish completed reports from temporary files", "marks": 1, "source": "slides p.108" },
+            { "point": "Check the effect of cleanup rules on stored output", "marks": 1, "source": "slides p.108" },
+            { "point": "Log job IDs, operations (including renames and deletes), outcomes and clear times", "marks": 1, "source": "slides p.108" },
+            { "point": "Avoid logging secrets or unnecessary file content (payroll data)", "marks": 1, "source": "slides p.108" },
+            { "point": "Consider that deleted payroll data may be retained on disk", "marks": 1, "source": "slides p.108" }
+          ],
+          "modelAnswer": "Clearly separate completed reports from temporary files, so a cleanup rule can't treat finished output as temporary, and test what the cleanup rules actually do to stored output. Log every operation on the output (create, rename, delete) with the job ID, outcome and a clear UTC time, so the next investigation doesn't depend on the file-system journal. Keep salaries and other payroll content out of the logs. And remember that deleted payroll exports may be retained on disk, which matters for confidentiality."
+        }
+      ],
+      "mistakes": ["Assuming the rename changed the file's content.", "Blaming whoever owns the payroll-svc account."]
+    },
+    {
+      "id": "w6-x2",
+      "kind": "scenario",
+      "concepts": ["clusters", "recovery", "ntfs"],
+      "title": "Temporary files that don't go away",
+      "case": "A clinic's booking application writes each patient's referral details to a temporary file, prints it, then deletes the file. A developer says: \"Once it's deleted, the data's gone.\"",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain what deletion actually changes on NTFS, and what may survive.",
+          "marks": 5,
+          "scheme": [
+            { "point": "The file record is marked not in use", "marks": 1, "source": "slides p.99" },
+            { "point": "Old attributes may still be present: name, timestamps and run list", "marks": 1, "source": "slides p.99" },
+            { "point": "Its clusters become available for reuse, but the bytes remain until overwritten", "marks": 1, "source": "slides p.99" },
+            { "point": "Slack in clusters can also hold residual bytes from earlier content", "marks": 1, "source": "slides p.86" },
+            { "point": "Small files may even be stored inside the record itself (resident)", "marks": 1, "source": "slides p.93" }
+          ],
+          "modelAnswer": "Deletion marks the file's record as not in use and makes its clusters available for reuse. It doesn't wipe anything. The record may keep the name, timestamps and run list, and the referral details stay in the clusters until something else overwrites them. Slack space can hold leftover bytes from earlier content, and a small temporary file may be stored inside the file record itself, which may also be retained."
+        },
+        {
+          "label": "b",
+          "prompt": "Explain why the developer can't rely on deletion either to erase the data or to keep it recoverable.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Deletion guarantees neither recovery nor erasure", "marks": 1, "source": "slides p.100" },
+            { "point": "Reuse can overwrite the content at any time", "marks": 1, "source": "slides p.100" },
+            { "point": "TRIM or discard and encryption can limit what remains", "marks": 1, "source": "slides p.100" },
+            { "point": "Fragmentation can prevent reassembly even when parts survive", "marks": 1, "source": "slides p.100" }
+          ],
+          "modelAnswer": "Deletion guarantees neither outcome. The data might survive for weeks and be recovered, a confidentiality risk, or it might be overwritten by reuse, discarded by TRIM, protected by encryption, or left in fragments that can't be reassembled. The developer can't predict which, so deletion can't be treated as a security control."
+        },
+        {
+          "label": "c",
+          "prompt": "Recommend changes to the application.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Avoid writing sensitive content to temporary files where possible (keep it in memory or print directly)", "marks": 1, "source": "slides p.108" },
+            { "point": "Consider retained deleted data when handling content", "marks": 1, "source": "slides p.108" },
+            { "point": "Distinguish temporary files from completed output, and check cleanup rules", "marks": 1, "source": "slides p.108" },
+            { "point": "Store any necessary files on protected (e.g. encrypted) storage, restricted to the application", "marks": 1, "source": "slides pp.5, 100" },
+            { "point": "Log job IDs, operations and outcomes, without logging the referral content", "marks": 1, "source": "slides p.108" },
+            { "point": "Test what copy, export and scanning tools actually include (e.g. streams)", "marks": 1, "source": "slides p.108" }
+          ],
+          "modelAnswer": "Don't write referral details to disk if printing can be done from memory. If a temporary file is needed, keep it in a restricted location on encrypted storage, so leftover bytes aren't readable, and treat retained deleted data as part of the design. Keep temporary files clearly separate from completed output, and check what the cleanup rules really do. Log the job ID, operation and outcome for each print, but never the referral content itself. And test what backup, copy and scanning tools pick up from that folder."
+        }
+      ],
+      "mistakes": ["Recommending 'delete it twice'."]
+    }
+  ]
+}

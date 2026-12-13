@@ -1,0 +1,267 @@
+{
+  "chapter": 10,
+  "name": "Sessions, cookies and access checks",
+  "slides": "pp. 174–182",
+  "questions": [
+    {
+      "id": "w10-d1",
+      "kind": "diagnostic",
+      "concepts": ["sessions"],
+      "marks": 4,
+      "prompt": "Describe how a session is created after sign-in, and what the server does with each later request.",
+      "scheme": [
+        { "point": "The user submits credentials over HTTPS; the server verifies the password and creates a session", "marks": 1, "source": "slides p.175" },
+        { "point": "Set-Cookie gives the browser an opaque session ID", "marks": 1, "source": "slides p.175" },
+        { "point": "Later requests carry the ID in the Cookie header and don't resend the password", "marks": 1, "source": "slides pp.157, 175" },
+        { "point": "The server resolves the ID, checks it's valid, then applies the access policy", "marks": 1, "source": "slides p.175" }
+      ],
+      "modelAnswer": "The user submits credentials over HTTPS. The server verifies the password, creates a session on the server and sends the browser an opaque session ID with Set-Cookie. On later requests the browser sends that ID back in the Cookie header, so the password isn't resent. For each request, the server looks up the ID, checks the session is still valid, and then applies the access policy to decide whether this account may do what it's asking.",
+      "mistakes": ["Thinking a valid session means every action is allowed."]
+    },
+    {
+      "id": "w10-d2",
+      "kind": "diagnostic",
+      "concepts": ["cookies"],
+      "marks": 4,
+      "prompt": "Explain what each of these cookie settings controls: Secure, HttpOnly, SameSite, Max-Age.",
+      "scheme": [
+        { "point": "Secure: the cookie is only sent over HTTPS", "marks": 1, "source": "slides p.180" },
+        { "point": "HttpOnly: ordinary JavaScript can't read the cookie", "marks": 1, "source": "slides p.180" },
+        { "point": "SameSite: whether the cookie is sent in cross-site contexts", "marks": 1, "source": "slides p.180" },
+        { "point": "Max-Age: how long the browser keeps it, in seconds", "marks": 1, "source": "slides p.180" }
+      ],
+      "modelAnswer": "Each setting has a different job. Secure means the cookie is only sent over HTTPS. HttpOnly stops ordinary JavaScript from reading it, which limits what an injected script can steal. SameSite controls whether the browser sends it with requests that come from other sites. Max-Age sets how long the browser keeps it, in seconds. Setting one doesn't do another's job.",
+      "mistakes": ["Saying HttpOnly stops the cookie being sent over HTTP."]
+    },
+    {
+      "id": "w10-d3",
+      "kind": "diagnostic",
+      "concepts": ["samesite"],
+      "marks": 4,
+      "prompt": "Compare SameSite=Strict, Lax and None. When is each appropriate, and does SameSite remove the need for CSRF protection?",
+      "scheme": [
+        { "point": "Strict: only sent on same-site requests, omitted even on a normal link from another site", "marks": 1, "source": "slides p.181" },
+        { "point": "Lax: also sent on a normal GET link from another site, but not on cross-site form POSTs or iframes", "marks": 1, "source": "slides p.181" },
+        { "point": "None (requires Secure): eligible in cross-site contexts, for cross-site services; confirm the need", "marks": 1, "source": "slides pp.181–182" },
+        { "point": "No: keep CSRF protection for state-changing requests and keep changes off GET", "marks": 1, "source": "slides p.182" }
+      ],
+      "modelAnswer": "Strict sends the cookie only on same-site requests, so even following a normal link from another site arrives signed out. That gives tighter isolation but needs testing of external links and sign-in return flows. Lax also sends it on normal GET links from other sites, but not on cross-site form POSTs or iframes, which suits an ordinary shop. None, which must be combined with Secure, makes the cookie eligible in cross-site contexts, for genuine cross-site services, though browsers may still block third-party cookies. SameSite is a layer, not a replacement: state-changing requests still need CSRF protection and shouldn't use GET.",
+      "mistakes": ["Saying Lax blocks all cross-site requests."]
+    },
+    {
+      "id": "w10-d4",
+      "kind": "diagnostic",
+      "concepts": ["objectauth"],
+      "marks": 4,
+      "prompt": "Distinguish broken object-level authorisation from broken function-level authorisation, with an example of each.",
+      "scheme": [
+        { "point": "Object level (API1 / IDOR): may this user access this particular record? e.g. changing /api/orders/7201 to 7202 reveals another customer's order", "marks": 1, "source": "slides p.177" },
+        { "point": "Fix: on the server, compare the account with the record's owner ID from trusted server state, not the order number", "marks": 1, "source": "slides p.177" },
+        { "point": "Function level (API5): may this user perform this action? e.g. a customer calling the refund API directly", "marks": 1, "source": "slides p.178" },
+        { "point": "Reading a record and performing a privileged action are separate permissions; hiding the button doesn't prevent a direct request", "marks": 1, "source": "slides pp.176, 178" }
+      ],
+      "modelAnswer": "Object-level authorisation asks whether this user may access this particular record. If changing /api/orders/7201 to /api/orders/7202 shows Lina Omar's order, it is broken (OWASP API1, also called IDOR). The fix is a server-side check comparing the account with the record's owner ID from trusted server state. Function-level authorisation asks whether this user may perform this action. If a customer can call the refund API directly, it is broken (API5). Reading a record and performing a privileged action are separate permissions, so owning an order doesn't let you refund it, and hiding the refund button doesn't stop a direct API request.",
+      "mistakes": ["Treating ownership as permission for every action."]
+    },
+    {
+      "id": "w10-s1",
+      "kind": "short",
+      "tool": "read-output",
+      "concepts": ["cookies"],
+      "marks": 5,
+      "prompt": "An online shop's login response includes this header. Identify the weaknesses and write an improved header, justifying each setting.",
+      "exhibit": {
+        "caption": "Response header",
+        "lines": [
+          "Set-Cookie: session=7f3a9c21e0; Path=/; Max-Age=31536000"
+        ]
+      },
+      "scheme": [
+        { "point": "No Secure: the cookie could be sent without HTTPS", "marks": 1, "source": "slides p.180" },
+        { "point": "No HttpOnly: ordinary JavaScript (e.g. an injected script) can read it", "marks": 1, "source": "slides p.180" },
+        { "point": "No explicit SameSite: set Lax for an ordinary shop, so normal links keep the session but cross-site POSTs don't", "marks": 1, "source": "slides pp.181–182" },
+        { "point": "Max-Age of a year keeps the session in the browser far too long; use a shorter value (e.g. 1800 seconds)", "marks": 1, "source": "slides p.180" },
+        { "point": "Improved: Set-Cookie: session=<opaque id>; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800", "marks": 1, "source": "slides pp.180, 182" }
+      ],
+      "modelAnswer": "Without Secure, the cookie can be sent without HTTPS. Without HttpOnly, any script running in the page, including one an attacker injects, can read it. With no explicit SameSite, cross-site behaviour depends on browser defaults. And a Max-Age of 31536000 seconds keeps the session for a year. Better: Set-Cookie: session=<opaque id>; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800. That means HTTPS only, no script access, Lax so normal incoming links still work, and a 30-minute lifetime.",
+      "modelCode": {
+        "caption": "Improved header",
+        "lines": [
+          "Set-Cookie: session=<opaque id>; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800"
+        ]
+      },
+      "mistakes": ["Choosing SameSite=None for an ordinary shop."]
+    },
+    {
+      "id": "w10-s2",
+      "kind": "short",
+      "tool": "code-fix",
+      "concepts": ["objectauth"],
+      "marks": 6,
+      "prompt": "Find the problem in this handler and rewrite it securely.",
+      "exhibit": {
+        "caption": "orders.js",
+        "lines": [
+          "app.get('/api/orders/:id', requireLogin, async (req, res) => {",
+          "  const order = await db.orders.find(req.params.id);",
+          "  res.json(order);",
+          "});"
+        ]
+      },
+      "scheme": [
+        { "point": "It checks the user is logged in but not that they may view this order (broken object-level authorisation / IDOR)", "marks": 1, "source": "slides p.177" },
+        { "point": "Changing the ID in the URL reveals other customers' orders", "marks": 1, "source": "slides p.177" },
+        { "point": "Check on the server: compare the account's ID with the order's owner ID, not the order number", "marks": 1, "source": "slides p.177" },
+        { "point": "Both values come from trusted server state (session and database), not the request", "marks": 1, "source": "slides p.177" },
+        { "point": "Return false or deny if either is missing; deny by default", "marks": 1, "source": "slides pp.176–177" },
+        { "point": "Allow defined exceptions (e.g. support role) by an explicit policy", "marks": 1, "source": "slides pp.176–177" }
+      ],
+      "modelAnswer": "The handler confirms the user is logged in but never checks whether they may see this order, so changing the ID in the URL returns anyone's order: broken object-level authorisation (IDOR). Fix it on the server by loading the order, then comparing the account from the session with the order's owner ID from the database. Deny if either is missing, allow the owner or the support role as the policy says, and refuse everything else.",
+      "modelCode": {
+        "caption": "orders.js (fixed)",
+        "lines": [
+          "function canViewPurchase(account, purchase) {",
+          "  if (!account || !purchase) return false;",
+          "  return account.id === purchase.ownerId || account.role === 'support';",
+          "}",
+          "",
+          "app.get('/api/orders/:id', requireLogin, async (req, res) => {",
+          "  const order = await db.orders.find(req.params.id);",
+          "  if (!canViewPurchase(req.account, order)) return res.status(404).end();",
+          "  res.json(order);",
+          "});"
+        ]
+      },
+      "mistakes": ["Comparing the order ID with something in the request."]
+    },
+    {
+      "id": "w10-s3",
+      "kind": "short",
+      "concepts": ["objectauth"],
+      "marks": 5,
+      "prompt": "In 2019, changing a numeric ID in a First American URL returned other people's documents, exposing a huge number of sensitive records. Someone suggests switching to random document IDs. Would that fully fix the design? Explain.",
+      "scheme": [
+        { "point": "The flaw was broken object-level authorisation: no check that the requester may see that document", "marks": 1, "source": "slides pp.177, 179" },
+        { "point": "Random IDs make guessing harder but don't add a permission check", "marks": 1, "source": "slides pp.177, 179" },
+        { "point": "IDs can leak (shared links, logs, emails) and then anyone with one gets the document", "marks": 1, "source": "slides p.179" },
+        { "point": "Fix: a server-side check of the account against the document's owner or policy for every request", "marks": 1, "source": "slides p.177" },
+        { "point": "Random IDs can be a useful extra layer, but not a replacement", "marks": 1, "source": "slides pp.16, 177" }
+      ],
+      "modelAnswer": "No. The real flaw was that the server never checked whether the requester was allowed to see the document: broken object-level authorisation. Random IDs make guessing harder, but they're still not a permission check. An ID that leaks through a forwarded link, a log or an email still opens the document for anyone. The fix is a server-side check on every request, comparing the account with the document's owner or access policy. Random IDs can be kept as an extra layer, but not as the control.",
+      "mistakes": ["Answering 'yes, they can't be guessed'."]
+    },
+    {
+      "id": "w10-x1",
+      "kind": "scenario",
+      "concepts": ["objectauth", "sessions", "authnz"],
+      "title": "Cedar Home's order API",
+      "case": "Cedar Home, a small online shop, has these access rules:\n\n• Customers may read their own orders.\n• Support staff may read any order and issue refunds.\n• Nobody without a valid session may do anything.\n\nA tester finds that Lina, a customer, can read Omar's order by changing the URL from /api/orders/7201 to /api/orders/7202. She can also issue a refund by sending POST /api/orders/7201/refund directly, even though the refund button is hidden for customers.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Write out the access policy as a table of requesters and actions.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Lina: read 7201 allow, read 7202 deny", "marks": 1, "source": "slides p.176" },
+            { "point": "Omar: read 7201 deny, read 7202 allow", "marks": 1, "source": "slides p.176" },
+            { "point": "Support: read both allow; issue refunds allow (customers deny)", "marks": 1, "source": "slides p.176" },
+            { "point": "No valid session: deny everything", "marks": 1, "source": "slides p.176" }
+          ],
+          "modelAnswer": "Lina: read 7201 allow, read 7202 deny, refund deny. Omar: read 7201 deny, read 7202 allow, refund deny. Support: read 7201 allow, read 7202 allow, refund allow. No valid session: deny everything. Owning an order doesn't include permission to refund it."
+        },
+        {
+          "label": "b",
+          "prompt": "Name and explain each flaw the tester found.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Reading Omar's order: broken object-level authorisation (API1 / IDOR)", "marks": 1, "source": "slides p.177" },
+            { "point": "The server doesn't compare the requester with the order's owner", "marks": 1, "source": "slides p.177" },
+            { "point": "Refund: broken function-level authorisation (API5)", "marks": 1, "source": "slides p.178" },
+            { "point": "Hiding the button doesn't prevent a direct API request", "marks": 1, "source": "slides p.178" },
+            { "point": "Reading a record and performing a privileged action are separate permissions", "marks": 1, "source": "slides p.178" },
+            { "point": "Lina is authenticated, but authorisation is missing in both cases", "marks": 1, "source": "slides p.159" }
+          ],
+          "modelAnswer": "Reading 7202 is broken object-level authorisation (OWASP API1, IDOR): the server returns whichever order is named without checking it belongs to the requester. The refund is broken function-level authorisation (API5): the server doesn't check the requester's role before a privileged action, and hiding the button only changes the interface, not what the API accepts. In both cases Lina is correctly authenticated; what's missing is authorisation. Owning order 7201 lets her read it, not refund it."
+        },
+        {
+          "label": "c",
+          "prompt": "Describe the server-side checks that should be added.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Every request: resolve the session ID and check it's valid first", "marks": 1, "source": "slides p.175" },
+            { "point": "Read: allow if account ID equals the order's owner ID, or the role is support", "marks": 1, "source": "slides p.177" },
+            { "point": "Compare with the owner ID, not the order number; both from trusted server state", "marks": 1, "source": "slides p.177" },
+            { "point": "Refund: allow only if the account's role is support", "marks": 1, "source": "slides p.178" },
+            { "point": "Enforce before recording a refund or changing the order", "marks": 1, "source": "slides p.178" },
+            { "point": "A denial must leave the order and financial records unchanged", "marks": 1, "source": "slides p.178" }
+          ],
+          "modelAnswer": "On every request, first resolve the session ID and confirm it's valid, denying if it isn't. For reads, load the order and allow only if the account's ID equals the order's owner ID or the account has the support role, with both values from server state, not from the URL. For refunds, check the account's role is support before anything is recorded. A denied refund must leave the order and financial records completely unchanged."
+        },
+        {
+          "label": "d",
+          "prompt": "A developer suggests replacing order numbers with long random IDs instead. Evaluate this.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Random IDs make guessing harder but don't check permission", "marks": 1, "source": "slides pp.177, 179" },
+            { "point": "A leaked or shared ID would still open the order", "marks": 1, "source": "slides p.179" },
+            { "point": "It does nothing for the refund (function-level) flaw", "marks": 1, "source": "slides p.178" },
+            { "point": "Possible extra layer only, not a replacement for server-side checks", "marks": 1, "source": "slides pp.16, 177" }
+          ],
+          "modelAnswer": "It would make guessing IDs harder, but it isn't a permission check: an ID that leaks in a forwarded email or a log would still open the order. It does nothing at all about the refund flaw, because Lina knows her own order ID. Random IDs could be kept as an extra layer, but the fix is the server-side ownership and role checks."
+        }
+      ],
+      "mistakes": ["Fixing it in the front end."]
+    },
+    {
+      "id": "w10-x2",
+      "kind": "scenario",
+      "concepts": ["cookies", "samesite", "sessions"],
+      "title": "Session settings for three services",
+      "case": "A software company runs three services that use session cookies:\n\n• A shop, where customers often arrive by clicking links in marketing emails and on social media.\n• An admin console for staff, which changes prices and issues refunds.\n• A chat widget that other companies embed on their own websites in an iframe, where users must stay signed in.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Recommend a SameSite setting for each service, and justify it.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Shop: SameSite=Lax", "marks": 1, "source": "slides p.182" },
+            { "point": "Lax allows normal incoming links to keep the session", "marks": 1, "source": "slides pp.181–182" },
+            { "point": "Admin console: consider SameSite=Strict", "marks": 1, "source": "slides p.182" },
+            { "point": "Strict gives tighter isolation; test external links and sign-in return flows", "marks": 1, "source": "slides pp.181–182" },
+            { "point": "Chat widget: SameSite=None; Secure", "marks": 1, "source": "slides p.182" },
+            { "point": "Needed in an iframe on another site; confirm the need and browser support (third-party restrictions may still block it)", "marks": 1, "source": "slides pp.181–182" }
+          ],
+          "modelAnswer": "Shop: Lax. Customers following a link from an email or social media arrive with their session, but cross-site form POSTs and iframes don't carry the cookie. Admin console: consider Strict, for tighter isolation, since nobody should arrive at price changes from another site; test external links and sign-in return flows. Chat widget: None with Secure, because it runs inside other sites' iframes, where Lax and Strict would omit the cookie. Confirm it's really needed, and remember browsers' third-party-cookie restrictions may still block it."
+        },
+        {
+          "label": "b",
+          "prompt": "Which other cookie settings should every session cookie have, and why?",
+          "marks": 4,
+          "scheme": [
+            { "point": "Secure: only sent over HTTPS", "marks": 1, "source": "slides p.180" },
+            { "point": "HttpOnly: ordinary JavaScript can't read the session ID", "marks": 1, "source": "slides p.180" },
+            { "point": "Max-Age: a limited lifetime", "marks": 1, "source": "slides p.180" },
+            { "point": "An opaque session ID that the server resolves and validates", "marks": 1, "source": "slides p.175" }
+          ],
+          "modelAnswer": "Secure, so the cookie only travels over HTTPS; HttpOnly, so scripts in the page can't read the session ID; and a sensible Max-Age, so sessions don't live in the browser indefinitely (shorter for the admin console). The value should be an opaque session ID that the server looks up and validates on each request, never the user's details or password."
+        },
+        {
+          "label": "c",
+          "prompt": "The admin console team says that with SameSite=Strict they no longer need CSRF tokens. Respond.",
+          "marks": 5,
+          "scheme": [
+            { "point": "SameSite is one layer of defence, not the whole defence", "marks": 1, "source": "slides pp.16, 182" },
+            { "point": "Retain CSRF protection for state-changing requests", "marks": 1, "source": "slides p.182" },
+            { "point": "Keep changes off GET (price changes and refunds use POST)", "marks": 1, "source": "slides p.182" },
+            { "point": "Same-site isn't same-origin: HTTPS subdomains can be same-site while being different origins", "marks": 1, "source": "slides p.181" },
+            { "point": "Each request still needs server-side session and permission checks", "marks": 1, "source": "slides pp.175, 178" }
+          ],
+          "modelAnswer": "Keep the tokens. SameSite is one layer, and the guidance is to retain CSRF protection for state-changing requests and keep changes off GET, so price changes and refunds should be POSTs with a CSRF token. Same-site is also looser than same-origin: another HTTPS subdomain of the company counts as the same site, so a weakness there could send requests the cookie rule allows. And every request still needs the server to validate the session and check that this staff member may perform the action."
+        }
+      ],
+      "mistakes": ["Recommending SameSite=None for everything to avoid breakage."]
+    }
+  ]
+}

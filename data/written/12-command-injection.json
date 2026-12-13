@@ -1,0 +1,302 @@
+{
+  "chapter": 12,
+  "name": "OS command injection",
+  "slides": "pp. 187–190",
+  "concepts": [
+    {
+      "id": "cmdi-boundary",
+      "name": "Where command injection happens",
+      "summary": "Command injection can happen when an application passes untrusted data into a command interpreter. Check every route into an operating-system process: web requests, uploaded files, background jobs and stored records. Trace each input, even if another service changes its shape on the way."
+    },
+    {
+      "id": "cmdi-process",
+      "name": "Library first, then a safe process call",
+      "summary": "Use a library (for example, an image library) instead of a shell command where you can. If a subprocess is needed, fix the executable in code and pass each argument separately through a process API with shell execution turned off. Still validate arguments, because some programs read them as options or output files even without a shell."
+    },
+    {
+      "id": "cmdi-worker",
+      "name": "Constraining a worker",
+      "summary": "Give the worker one narrow job: access to only its input and output locations, limited file permissions and a restricted environment. Set a timeout and limits on input and output size. Don't mark a failed job as complete. Keep paths and configuration in protected logs, not in messages to users."
+    },
+    {
+      "id": "cmdi-testing",
+      "name": "Testing process boundaries",
+      "summary": "Trace which fields or stored values can reach a process call. Check that an ordinary filename with spaces arrives as one argument and that unsupported options are rejected. Simulate a timeout or nonzero exit and check that resources are cleaned up and the caller gets the documented response."
+    }
+  ],
+  "questions": [
+    {
+      "id": "w12-d1",
+      "kind": "diagnostic",
+      "concepts": ["cmdi-boundary"],
+      "marks": 3,
+      "prompt": "What is OS command injection, and where in an application should you look for it?",
+      "scheme": [
+        { "point": "Untrusted data is passed into a command interpreter, so it can change the command that runs", "marks": 1, "source": "slides p.187" },
+        { "point": "Look wherever input can influence an operating-system process; names at least two of: web request, uploaded file, background job, stored record", "marks": 1, "source": "slides p.187" },
+        { "point": "Includes indirect routes: stored values, or data whose shape an intermediate service changes, can still reach a process call", "marks": 1, "source": "slides p.190" }
+      ],
+      "modelAnswer": "OS command injection can happen when an application passes untrusted data into a command interpreter, so the data can change the command that runs. You review the boundary wherever something can influence an operating-system process: a web request, an uploaded file, a background job or a stored record. That includes indirect routes: trace the input through the application, even where an intermediate service changes its shape before it reaches the process call.",
+      "mistakes": [
+        "Only thinking about form fields. Filenames of uploads and values stored earlier are common routes."
+      ]
+    },
+    {
+      "id": "w12-d2",
+      "kind": "diagnostic",
+      "concepts": ["cmdi-process"],
+      "marks": 3,
+      "prompt": "Put these in order of preference and explain each: calling a program through the shell, using a library, calling a program through a process API with the shell turned off. Why is turning the shell off not enough on its own?",
+      "scheme": [
+        { "point": "Order: library first, then process API without a shell, and the shell last (or not at all)", "marks": 1, "source": "slides p.188" },
+        { "point": "With a process API, the executable is fixed in code and arguments are passed individually", "marks": 1, "source": "slides p.188" },
+        { "point": "Turning the shell off isn't enough: some programs interpret certain arguments as options or file destinations, so restrict values to the formats and choices the task needs", "marks": 1, "source": "slides p.188" }
+      ],
+      "modelAnswer": "Best is a library: an image-processing library can read and resize an image without any command string being built. If a subprocess really is needed, choose the executable in application code and pass each argument individually through a process API with shell execution disabled. Building a command string for the shell is the worst option. Turning the shell off isn't enough on its own, because some programs treat certain arguments as options or output destinations even without a shell. So you still validate arguments against the formats and choices the task actually needs.",
+      "mistakes": [
+        "Thinking 'no shell' means no risk. An argument that starts like an option can still change what the program does."
+      ]
+    },
+    {
+      "id": "w12-d3",
+      "kind": "diagnostic",
+      "concepts": ["cmdi-worker"],
+      "marks": 3,
+      "prompt": "A worker process makes thumbnails of uploaded images. Give three ways to limit what it can do if something goes wrong.",
+      "scheme": [
+        { "point": "Access to only its input and output locations, with limited file permissions", "marks": 1, "source": "slides p.189" },
+        { "point": "Runs in a restricted environment", "marks": 1, "source": "slides p.189" },
+        { "point": "A timeout on each job", "marks": 1, "source": "slides p.189" },
+        { "point": "Limits on input size and output", "marks": 1, "source": "slides p.189" },
+        { "point": "A failed conversion is handled without marking the job complete", "marks": 1, "source": "slides p.189" }
+      ],
+      "modelAnswer": "Give it a narrow job. Its account can reach only the folder it reads uploads from and the folder it writes thumbnails to, with limited file permissions and a restricted environment. Set a timeout and reasonable limits on input size and output, so one bad file can't tie it up or fill the disk. If a conversion fails, record the failure rather than leaving the job marked as complete.",
+      "mistakes": [
+        "Running the worker under the web application's account 'for simplicity'. That gives it everything the web app can reach."
+      ]
+    },
+    {
+      "id": "w12-d4",
+      "kind": "diagnostic",
+      "concepts": ["cmdi-testing"],
+      "marks": 3,
+      "prompt": "Describe three tests for a feature that passes a user-supplied filename to an external program.",
+      "scheme": [
+        { "point": "An ordinary filename containing spaces arrives as one argument", "marks": 1, "source": "slides p.190" },
+        { "point": "Unsupported options are rejected", "marks": 1, "source": "slides p.190" },
+        { "point": "Simulate a timeout or nonzero exit and check that resources are cleaned up and the caller gets the documented response", "marks": 1, "source": "slides p.190" },
+        { "point": "Trace which fields or stored values can reach the call, so every route is tested", "marks": 1, "source": "slides p.190" }
+      ],
+      "modelAnswer": "1) Use an ordinary filename with spaces, such as 'site plan v2.png', and confirm the program receives it as one argument. 2) Send a value that looks like an unsupported option and confirm it's rejected. 3) Simulate a timeout and a nonzero exit, and confirm temporary files and processes are cleaned up and the caller receives the documented response. Before testing, trace which fields and stored values can reach the call so none are missed.",
+      "mistakes": [
+        "Only testing the happy path. Failure handling is one of the three test areas on the slides."
+      ]
+    },
+    {
+      "id": "w12-s1",
+      "kind": "short",
+      "tool": "code-fix",
+      "concepts": ["cmdi-process", "cmdi-boundary"],
+      "marks": 6,
+      "prompt": "A web application makes thumbnails with the code below. Explain the risk, then describe or write a safer approach. Use any language or pseudocode; exact syntax is not marked.",
+      "exhibit": {
+        "caption": "Thumbnail code (Python-style)",
+        "lines": [
+          "filename = request.form[\"filename\"]",
+          "os.system(\"convert uploads/\" + filename + \" -resize 200x200 thumbs/\" + filename)"
+        ]
+      },
+      "scheme": [
+        { "point": "Identifies that user input is joined into a command string that is run by the shell (a command interpreter)", "marks": 1, "source": "slides p.187" },
+        { "point": "Explains that the input can change what command runs, not just which file is used", "marks": 1, "source": "slides p.187" },
+        { "point": "Preferred fix: resize with an image-processing library, so no command string is built", "marks": 1, "source": "slides p.188" },
+        { "point": "If a process is needed: the executable is fixed in code", "marks": 1, "source": "slides p.188" },
+        { "point": "Arguments are passed individually through a process API with shell execution disabled", "marks": 1, "source": "slides p.188" },
+        { "point": "The filename is still validated or restricted (for example, the application generates the stored name), because programs can read arguments as options or file destinations", "marks": 1, "source": "slides p.188" },
+        { "point": "Adds worker limits such as a timeout or limited file permissions", "marks": 1, "source": "slides p.189" }
+      ],
+      "modelAnswer": "The code joins a value from the request into a command string and hands it to the shell, which is a command interpreter. Whatever the user sends becomes part of the command, so it can change what runs, not just which file is resized. The best fix is to avoid the command entirely and resize with an image-processing library. If an external program really is needed, fix the executable in code and pass each argument separately through a process API with the shell disabled. Don't use the user's filename as the path either: the application should generate the stored name, or restrict it to an expected format, because the program could treat a value starting with '-' as an option. Add a timeout and run the job under an account limited to the upload and thumbnail folders.",
+      "modelCode": {
+        "caption": "Safer versions (illustrative)",
+        "lines": [
+          "# Preferred: a library, so no command is built at all",
+          "image = Image.open(upload_path)          # upload_path built by the app from a stored ID",
+          "image.thumbnail((200, 200))",
+          "image.save(thumb_path)",
+          "",
+          "# If a separate program is unavoidable",
+          "subprocess.run([\"/usr/bin/convert\", upload_path, \"-resize\", \"200x200\", thumb_path],",
+          "               shell=False, timeout=30, check=True)"
+        ]
+      },
+      "mistakes": [
+        "Wrapping the filename in quotes and calling it fixed. That is still building a shell command string.",
+        "Switching to a process API but still passing one joined string."
+      ]
+    },
+    {
+      "id": "w12-s2",
+      "kind": "short",
+      "concepts": ["cmdi-boundary"],
+      "marks": 4,
+      "prompt": "A background job reads a document title saved by a user last week and passes it to a command-line PDF tool. The developer says: \"It's safe, because it comes from our own database, not from the user.\" Evaluate this claim.",
+      "scheme": [
+        { "point": "Rejects the claim: a stored record can still carry data a user supplied", "marks": 1, "source": "slides p.187" },
+        { "point": "The slides name background jobs and stored records as places where the boundary must be reviewed", "marks": 1, "source": "slides p.187" },
+        { "point": "Trace the input from where it entered to the process call, even if an intermediate service changed its shape", "marks": 1, "source": "slides p.190" },
+        { "point": "Apply the same defences as for direct input: a library or process API, a fixed executable and argument validation", "marks": 1, "source": "slides p.188" }
+      ],
+      "modelAnswer": "The claim is wrong. The title was typed by a user last week, and storing it in the database didn't make it trustworthy, only delayed its arrival. The slides list background jobs and stored records alongside web requests and uploads as routes that can influence an operating-system process. The team should trace the value from where it was entered to the process call, even if an intermediate service reshaped it, and apply the same defences as for live input: a library where possible, otherwise a fixed executable with separate arguments, no shell, and validation.",
+      "mistakes": [
+        "Treating 'internal' data as trusted by default. That is the opposite of the zero-trust idea from week 1."
+      ]
+    },
+    {
+      "id": "w12-s3",
+      "kind": "short",
+      "concepts": ["cmdi-worker"],
+      "marks": 4,
+      "prompt": "When a file conversion fails, what should be logged, what should the user be told, and why are these different?",
+      "scheme": [
+        { "point": "Log the operation, the job identifier and the outcome", "marks": 1, "source": "slides p.189" },
+        { "point": "Keep those operational details in protected logs", "marks": 1, "source": "slides p.189" },
+        { "point": "Give the user a suitable message without system paths or configuration", "marks": 1, "source": "slides p.189" },
+        { "point": "Why: paths and configuration help an attacker understand the system; the public error stays concise while diagnostics are restricted", "marks": 1, "source": "slides pp.120–121" },
+        { "point": "Mark the job as failed, not complete", "marks": 1, "source": "slides p.189" }
+      ],
+      "modelAnswer": "The protected log records the operation, the job identifier and the outcome, so authorised staff can investigate, and the job is marked failed rather than complete. The user gets a suitable message, such as 'We couldn't create a preview for this file' with a reference, and no system paths or configuration. They differ because the audiences differ. Staff need detail to fix the problem, while paths and configuration in a public response would help an attacker learn how the server is laid out.",
+      "mistakes": [
+        "Logging the full command line with secrets or credentials in it. Protected logs still shouldn't hold secrets."
+      ]
+    },
+    {
+      "id": "w12-x1",
+      "kind": "scenario",
+      "concepts": ["cmdi-boundary", "cmdi-process", "cmdi-worker", "cmdi-testing"],
+      "title": "Council planning portal previews",
+      "case": "A county council's planning portal lets residents upload PDF documents for planning applications. To show a preview, a background worker:\n\n• builds a shell command containing the original uploaded filename and runs a command-line PDF-to-image tool;\n• runs under the same account as the web application, which can read every file on the council's document server;\n• has no time limit, so a few uploads have left jobs running for days;\n• marks the job 'done' even if the tool fails, and the web page then shows the full command and the tool's error output, including server paths.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Identify where untrusted data reaches an operating-system process, and explain why it is risky.",
+          "marks": 4,
+          "scheme": [
+            { "point": "The uploaded filename is chosen by the resident, so it is untrusted", "marks": 1, "source": "slides p.187" },
+            { "point": "It reaches the process through a background job, not directly from the web request", "marks": 1, "source": "slides p.187" },
+            { "point": "It is placed in a shell command, which is a command interpreter", "marks": 1, "source": "slides p.187" },
+            { "point": "So the filename can change what the command does, not just which file is read", "marks": 1, "source": "slides p.187" },
+            { "point": "The PDF content itself also reaches the tool, so input size and running time need limiting", "marks": 1, "source": "slides p.189" }
+          ],
+          "modelAnswer": "The resident chooses the uploaded filename, so it is untrusted. The worker later takes it from the job and puts it into a shell command. That is a command interpreter, so a crafted filename could change what the command does rather than just naming a file, and the delay through a background job doesn't make it any safer. The PDF content also reaches the tool, so a hostile or huge file can keep it busy, which is why time and size limits matter too."
+        },
+        {
+          "label": "b",
+          "prompt": "Redesign how the worker calls the conversion.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Use a PDF or image library inside the application instead of a command, if one is available", "marks": 1, "source": "slides p.188" },
+            { "point": "Otherwise fix the executable in the application code", "marks": 1, "source": "slides p.188" },
+            { "point": "Pass arguments individually through a process API with shell execution disabled", "marks": 1, "source": "slides p.188" },
+            { "point": "Don't use the resident's filename as the path; the application generates its own name or ID", "marks": 1, "source": "slides p.188" },
+            { "point": "Restrict any remaining values to the formats and choices the task needs, since some arguments are read as options or output destinations", "marks": 1, "source": "slides p.188" }
+          ],
+          "modelAnswer": "If a PDF-rendering library is available, use it in the worker so no command is built at all. If the command-line tool is still needed, the worker names the executable in its own code and passes each argument separately through a process API with the shell turned off. The input path should be one the application generated, for example from the upload's ID, not the resident's filename. Every other argument (page number, output size) is restricted to the values the preview actually needs, because the tool might read a value starting with '-' as an option or an output location."
+        },
+        {
+          "label": "c",
+          "prompt": "Explain how you would constrain the worker and handle failures.",
+          "marks": 7,
+          "scheme": [
+            { "point": "Give the worker its own account instead of the web application's", "marks": 1, "source": "slides p.189" },
+            { "point": "Access to only its input and output locations, with limited file permissions", "marks": 1, "source": "slides p.189" },
+            { "point": "A restricted environment", "marks": 1, "source": "slides p.189" },
+            { "point": "A timeout on each conversion", "marks": 1, "source": "slides p.189" },
+            { "point": "Limits on input size and output", "marks": 1, "source": "slides p.189" },
+            { "point": "A failed conversion isn't marked done", "marks": 1, "source": "slides p.189" },
+            { "point": "Log the operation, job ID and outcome in protected logs", "marks": 1, "source": "slides p.189" },
+            { "point": "Show residents a suitable message with no command, paths or configuration", "marks": 1, "source": "slides p.189" },
+            { "point": "Links to least privilege: limit what code can run and change", "marks": 1, "source": "slides p.153", "extraCredit": true }
+          ],
+          "modelAnswer": "Run the worker under its own account that can read only the uploads folder and write only the previews folder, in a restricted environment. It must not reach the rest of the document server. Set a timeout and limits on file size and output, so stuck jobs end and resources are released. When the tool fails or times out, mark the job as failed, not done. Record the operation, job ID and outcome in a protected log, and show the resident a plain message such as 'Preview unavailable', never the command or server paths."
+        },
+        {
+          "label": "d",
+          "prompt": "Describe how you would test the new design.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Trace which fields and stored values reach the process call, including through the job queue", "marks": 1, "source": "slides p.190" },
+            { "point": "A normal filename with spaces is handled as one argument", "marks": 1, "source": "slides p.190" },
+            { "point": "Unsupported options are rejected", "marks": 1, "source": "slides p.190" },
+            { "point": "Simulate a timeout and a nonzero exit: resources are cleaned up, the job is marked failed, and the documented response is returned", "marks": 1, "source": "slides p.190" }
+          ],
+          "modelAnswer": "First trace every value that reaches the conversion: the upload record, the job queue entry and any service in between. Then upload an ordinary file such as 'Site plan rev 2.pdf' and confirm it's processed as one argument. Try an option-like value and confirm it's rejected. Simulate a timeout and a tool that exits with an error, and confirm the temporary files and process are cleaned up, the job is marked failed, and the resident sees the documented message."
+        }
+      ],
+      "mistakes": [
+        "Only fixing the command string and ignoring the worker's permissions, timeouts and error display. The question lists four problems; answer all of them."
+      ]
+    },
+    {
+      "id": "w12-x2",
+      "kind": "scenario",
+      "concepts": ["cmdi-process", "cmdi-worker", "cmdi-testing"],
+      "title": "Two injections, one idea",
+      "case": "OWASP's A05 Injection category covers both SQL injection and OS command injection. A new developer on your team thinks they are unrelated problems that need memorising separately.",
+      "marks": 15,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain the root cause the two problems share.",
+          "marks": 3,
+          "scheme": [
+            { "point": "In both, untrusted data crosses into an interpreter (the database or the command interpreter)", "marks": 1, "source": "slides p.59" },
+            { "point": "The data changes the meaning of the query or command", "marks": 1, "source": "slides p.59" },
+            { "point": "Both come from failing to keep data separate from instructions", "marks": 1, "source": "slides pp.183, 187" }
+          ],
+          "modelAnswer": "Both happen when untrusted data crosses into an interpreter and changes the meaning of what it runs: a SQL query in one case, an operating-system command in the other. The shared cause is building instructions out of data instead of keeping the two separate. OWASP groups them together as A05 Injection for that reason."
+        },
+        {
+          "label": "b",
+          "prompt": "Compare the main defence for each, showing how the same idea applies.",
+          "marks": 4,
+          "scheme": [
+            { "point": "SQL: a fixed statement, with values bound as separate parameters", "marks": 1, "source": "slides p.184" },
+            { "point": "Command: a library, or a fixed executable with arguments passed individually and no shell", "marks": 1, "source": "slides p.188" },
+            { "point": "Same idea: the structure is fixed in code and the data travels separately as data", "marks": 1, "source": "slides pp.184, 188" },
+            { "point": "Structural choices are mapped to fixed options in both: a sort column in SQL, allowed options or formats for a command", "marks": 1, "source": "slides pp.184, 188" }
+          ],
+          "modelAnswer": "For SQL, the statement is fixed and values are bound as separate parameters. For commands, a library is used, or the executable is fixed and each argument is passed individually through a process API without a shell. Either way, the structure is decided in code and the data travels separately, so it can't become instructions. Where users choose something structural, such as a sort column or a program option, both map the choice to a fixed list in code."
+        },
+        {
+          "label": "c",
+          "prompt": "For each, give one control that limits the damage if the main defence fails.",
+          "marks": 4,
+          "scheme": [
+            { "point": "SQL: a scoped database account (for example, read-only with access to only the data needed)", "marks": 1, "source": "slides p.185" },
+            { "point": "Explains that a flaw can then only do what that account allows", "marks": 1, "source": "slides p.185" },
+            { "point": "Command: a narrow worker account with limited file permissions and a restricted environment", "marks": 1, "source": "slides p.189" },
+            { "point": "Or execution limits (timeouts, size limits) for the command worker", "marks": 1, "source": "slides p.189" },
+            { "point": "Either: safe failure with concise user errors and protected logs", "marks": 1, "source": "slides pp.185, 189" }
+          ],
+          "modelAnswer": "SQL: give the service a database account scoped to the data it needs, read-only if possible, with admin and schema changes elsewhere, so an injected query can only do what that account can. Commands: run the worker under a narrow account that can only touch its input and output locations, in a restricted environment with timeouts and size limits. In both cases, failing safely, with concise user errors and details in protected logs, stops errors from teaching an attacker about the system."
+        },
+        {
+          "label": "d",
+          "prompt": "Both topics recommend testing with ordinary data (a surname like O'Connor, a filename with spaces). Explain why this is valuable.",
+          "marks": 4,
+          "scheme": [
+            { "point": "Ordinary data with punctuation or spaces shows whether input really is handled as data", "marks": 1, "source": "slides pp.186, 190" },
+            { "point": "It catches 'fixes' that break legitimate use, such as stripping apostrophes", "marks": 1, "source": "slides p.186" },
+            { "point": "A filename with spaces should arrive as one argument, which shows the arguments are being passed separately", "marks": 1, "source": "slides p.190" },
+            { "point": "Tests at the data-access or process layer stop a later refactor from silently reintroducing the flaw", "marks": 1, "source": "slides p.186" }
+          ],
+          "modelAnswer": "Ordinary data is the real test of separation. If O'Connor comes back correctly with the apostrophe preserved, the surname is clearly being treated as data. If 'site plan v2.png' arrives as one argument, the arguments are being passed individually rather than split by a shell. These tests also catch bad 'fixes' that block legitimate input. Kept as automated tests at the data-access or process layer, they stop a later refactor from quietly bringing the flaw back."
+        }
+      ],
+      "mistakes": [
+        "Listing two unrelated sets of facts. The question rewards showing the shared principle."
+      ]
+    }
+  ]
+}

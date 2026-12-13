@@ -1,0 +1,298 @@
+{
+  "chapter": 1,
+  "name": "Cybersecurity foundations",
+  "slides": "pp. 2–19",
+  "questions": [
+    {
+      "id": "w1-d1",
+      "kind": "diagnostic",
+      "concepts": ["cia"],
+      "marks": 4,
+      "prompt": "Name the three objectives in the CIA triad. For each, give the question it asks and one example control.",
+      "scheme": [
+        { "point": "Confidentiality: who can see it? Restricts information to authorised users and systems", "marks": 1, "source": "slides p.5" },
+        { "point": "Integrity: can it be trusted? Keeps information and behaviour accurate and authorised", "marks": 1, "source": "slides p.5" },
+        { "point": "Availability: is it there when needed? Provides the service when authorised users need it", "marks": 1, "source": "slides p.5" },
+        { "point": "A correct control for each: encryption or access control (C); hashes, signatures or audit trails (I); redundancy, backups or capacity (A)", "marks": 1, "source": "slides p.5" }
+      ],
+      "modelAnswer": "Confidentiality asks who can see the information: it should be restricted to authorised users and systems, using controls such as access control and encryption. Integrity asks whether the information and the system's behaviour can be trusted, protected by hashes, signatures and audit trails. Availability asks whether the service is there when authorised users need it, supported by redundancy, backups and capacity planning.",
+      "mistakes": ["Listing backups as an integrity control. On the slides they support availability.", "Giving the three words without saying what each protects."]
+    },
+    {
+      "id": "w1-d2",
+      "kind": "diagnostic",
+      "concepts": ["risk"],
+      "marks": 4,
+      "prompt": "Define threat, vulnerability, impact and risk, and explain how they relate.",
+      "scheme": [
+        { "point": "Threat: a circumstance or actor capable of causing harm", "marks": 1, "source": "slides p.9" },
+        { "point": "Vulnerability: a weakness that the threat could exploit", "marks": 1, "source": "slides p.9" },
+        { "point": "Impact: the harm if the event occurs", "marks": 1, "source": "slides p.9" },
+        { "point": "Risk: likelihood and impact considered together, used to set priority (qualitative, not a precise measure)", "marks": 1, "source": "slides pp.9–10" }
+      ],
+      "modelAnswer": "A threat is a circumstance or actor capable of causing harm. A vulnerability is a weakness that the threat could exploit. Impact is the harm if the event actually happens. Risk combines likelihood (how plausible it is that this threat can exploit this weakness) with impact (how serious the consequence would be). That combination is used for qualitative reasoning about priority, not as a precise measurement.",
+      "mistakes": ["Using 'threat' and 'risk' as if they meant the same thing.", "Treating likelihood × impact as an exact calculation."]
+    },
+    {
+      "id": "w1-d3",
+      "kind": "diagnostic",
+      "concepts": ["actors"],
+      "marks": 3,
+      "prompt": "Name three types of threat actor and say how motive changes what an attacker does.",
+      "scheme": [
+        { "point": "Names three of: opportunist, cybercriminal, state-linked group, insider", "marks": 1, "source": "slides p.12" },
+        { "point": "Gives a motive for each named actor (e.g. profit through theft, fraud or extortion; espionage, influence or disruption; whatever is exposed; malicious action, coercion or error using trusted access)", "marks": 1, "source": "slides p.12" },
+        { "point": "Motive changes the target, the tempo, and what detection looks like (e.g. fast and visible vs narrow, persistent and quiet)", "marks": 1, "source": "slides p.13" }
+      ],
+      "modelAnswer": "Opportunists scan widely and exploit whatever is exposed. Cybercriminals want profit through theft, fraud or extortion. State-linked groups want espionage, influence or disruption. Insiders act maliciously, under coercion or by error, using trusted access. Motive changes behaviour: someone after fast financial return scans broadly, reuses tools and may want visible impact, while long-term intelligence gathering means narrow targets, persistence and quiet collection where avoiding detection is central.",
+      "mistakes": ["Forgetting that an insider can cause harm by mistake, not only on purpose."]
+    },
+    {
+      "id": "w1-d4",
+      "kind": "diagnostic",
+      "concepts": ["surface"],
+      "marks": 3,
+      "prompt": "What is the difference between an attack surface and an attack vector? Give an example of each.",
+      "scheme": [
+        { "point": "Attack surface: everything an attacker can reach (every reachable boundary)", "marks": 1, "source": "slides p.14" },
+        { "point": "Names surface categories or examples: interfaces, data, identities, dependencies", "marks": 1, "source": "slides p.14" },
+        { "point": "Vector: a particular route an attacker takes through the surface, with an example such as credential stuffing on a login form", "marks": 1, "source": "slides p.15" }
+      ],
+      "modelAnswer": "The attack surface is everything an attacker can reach: interfaces (web routes, APIs, login screens), data that crosses a boundary (inputs, uploads, imported files), identities (users, administrators, services, tokens) and dependencies (libraries, cloud services, suppliers). An attack vector is one route through that surface. For example, the login form is part of the surface, and credential stuffing against it is a vector that threatens confidentiality.",
+      "mistakes": ["Describing the surface as only the network perimeter. Identities and dependencies count too."]
+    },
+    {
+      "id": "w1-d5",
+      "kind": "diagnostic",
+      "concepts": ["defence"],
+      "marks": 3,
+      "prompt": "What is the main assumption behind defence in depth, and what are its layers?",
+      "scheme": [
+        { "point": "It assumes any one control will fail", "marks": 1, "source": "slides p.16" },
+        { "point": "Layers: prevent; detect and respond; recover", "marks": 1, "source": "slides p.16" },
+        { "point": "The layers operate together: recovery feeds lessons back into prevention", "marks": 1, "source": "slides p.16" }
+      ],
+      "modelAnswer": "Defence in depth assumes that any single control will fail. So controls are layered: prevention reduces exposure and blocks common paths (patching, strong authentication, least privilege); detection and response find suspicious activity and contain it once prevention has failed somewhere; recovery restores trusted service and feeds lessons back into prevention. The layers are meant to work together, so one failure doesn't become a major incident.",
+      "mistakes": ["Describing defence in depth as 'lots of firewalls'. The layers do different jobs."]
+    },
+    {
+      "id": "w1-d6",
+      "kind": "diagnostic",
+      "concepts": ["zerotrust"],
+      "marks": 3,
+      "prompt": "What does zero trust remove, and what replaces it?",
+      "scheme": [
+        { "point": "It removes implicit trust based on network location: being inside the network isn't proof of trustworthiness", "marks": 1, "source": "slides p.17" },
+        { "point": "Authenticate and authorise each request explicitly", "marks": 1, "source": "slides p.17" },
+        { "point": "Grant only the access required, re-evaluating using identity, device and context", "marks": 1, "source": "slides p.17" }
+      ],
+      "modelAnswer": "Zero trust removes the assumption that something is trustworthy because it's inside the network. Being on the internal network isn't, by itself, proof that a user, device or request is trustworthy. Instead every request is explicitly authenticated and authorised, only the access required is granted, and decisions are re-evaluated using identity, device and context.",
+      "mistakes": ["Saying zero trust means 'trust nobody, block everything'. It means verify every request and grant the least needed."]
+    },
+    {
+      "id": "w1-d7",
+      "kind": "diagnostic",
+      "concepts": ["incident"],
+      "marks": 3,
+      "prompt": "Describe the three stages through which the HSE ransomware incident developed.",
+      "scheme": [
+        { "point": "Access: a malicious attachment established an initial foothold", "marks": 1, "source": "slides p.3" },
+        { "point": "Expansion: the attacker moved through systems and privileged accounts", "marks": 1, "source": "slides p.3" },
+        { "point": "Impact: data was taken and health services lost access to systems", "marks": 1, "source": "slides p.3" },
+        { "point": "Notes that the stages happened over time (phishing email in March, major disruption in May), which is why an incident is examined as a sequence", "marks": 1, "source": "notes", "extraCredit": true }
+      ],
+      "modelAnswer": "First, initial access: a malicious attachment gave the attacker a foothold. Second, expansion: the attacker moved through systems and gained privileged accounts. Third, impact: data was taken and ransomware disrupted access to health-service systems. Seeing it as a sequence matters because each stage is a different chance to detect and stop the attack.",
+      "mistakes": ["Describing the incident as a single event on the day systems went down."]
+    },
+    {
+      "id": "w1-d8",
+      "kind": "diagnostic",
+      "concepts": ["secbasics"],
+      "marks": 3,
+      "prompt": "Why does a developer change a system's attack surface? Give three secure-programming habits that follow from this.",
+      "scheme": [
+        { "point": "Every input and endpoint a developer adds creates a trust decision (changes the surface)", "marks": 1, "source": "slides p.18" },
+        { "point": "Two of: safe defaults; authorisation and validation enforced (on the server); output encoding", "marks": 1, "source": "slides p.18" },
+        { "point": "Logs make failed prevention visible (record useful security events)", "marks": 1, "source": "slides p.18" }
+      ],
+      "modelAnswer": "Every input and endpoint a developer adds is a new place an attacker can reach, so each one is a trust decision. Habits that follow: treat input as untrusted and validate it; use safe defaults so nothing is exposed by accident; enforce authorisation on the server; and log useful security events so that when prevention fails, it is visible.",
+      "mistakes": ["Listing only 'validate input'. Authorisation, safe defaults and logging are separate habits."]
+    },
+    {
+      "id": "w1-s1",
+      "kind": "short",
+      "concepts": ["risk"],
+      "marks": 5,
+      "prompt": "A small charity left a spreadsheet export of its donor database on its public web server, at an address with no login. Identify the threat, the vulnerability, the impact and the risk, and explain why the risk is a qualitative judgement.",
+      "scheme": [
+        { "point": "Threat: an actor such as an opportunist or automated internet scanning finding the file", "marks": 1, "source": "slides pp.11–12" },
+        { "point": "Vulnerability: the file is reachable with no authentication", "marks": 1, "source": "slides p.11" },
+        { "point": "Impact: donors' personal data is exposed (confidentiality), with harm to donors and the charity", "marks": 1, "source": "slides pp.9, 11" },
+        { "point": "Risk: plausible access combined with high impact gives a high priority", "marks": 1, "source": "slides p.11" },
+        { "point": "Likelihood × impact supports reasoning about priority; it isn't a precise measurement", "marks": 1, "source": "slides p.10" }
+      ],
+      "modelAnswer": "The threat is anyone scanning the internet, such as an opportunist, who finds the file. The vulnerability is that the export sits on a public server with no authentication. The impact is that donors' personal details are exposed, harming the donors and the charity's reputation. Because the file is easy to find and the harm is serious, the risk is high and should be dealt with first. This is a qualitative judgement: 'likelihood × impact' helps reason about priority, but there are no exact numbers to multiply.",
+      "mistakes": ["Calling the missing login the threat. It's the vulnerability; the threat is who could exploit it."]
+    },
+    {
+      "id": "w1-s2",
+      "kind": "short",
+      "concepts": ["actors", "incident"],
+      "marks": 6,
+      "prompt": "Compare how a cybercriminal seeking fast payment and a state-linked group seeking long-term intelligence would be likely to behave. Cover their targets, their tempo and what detection would look like.",
+      "scheme": [
+        { "point": "Cybercriminal motive: profit through theft, fraud or extortion", "marks": 1, "source": "slides p.12" },
+        { "point": "State-linked motive: espionage, influence or disruption", "marks": 1, "source": "slides p.12" },
+        { "point": "Targets: criminals scan broadly with reused tooling; state-linked groups select targets narrowly", "marks": 1, "source": "slides p.13" },
+        { "point": "Tempo: criminals want a fast return; state-linked groups persist over the long term", "marks": 1, "source": "slides p.13" },
+        { "point": "Detection: criminal impact may be intentionally visible (e.g. extortion); state-linked groups make avoiding detection central, with quiet collection", "marks": 1, "source": "slides p.13" },
+        { "point": "Concludes that motive changes target, tempo and what detection looks like, so defenders plan for different actors", "marks": 1, "source": "slides pp.12–13" }
+      ],
+      "modelAnswer": "The cybercriminal wants profit through theft, fraud or extortion, so they scan broadly, reuse tooling, steal credentials and move quickly. Their impact may be deliberately visible, as when ransomware demands payment. The state-linked group wants intelligence, so it chooses targets narrowly, establishes persistence and collects data quietly over a long period, and avoiding detection is central to its work. Motive therefore changes the target, the tempo and what detection looks like, which is why threat modelling considers each actor's objectives and capabilities.",
+      "mistakes": ["Saying state-linked groups are simply 'more skilled' without explaining how behaviour differs."]
+    },
+    {
+      "id": "w1-s3",
+      "kind": "short",
+      "concepts": ["zerotrust", "defence"],
+      "marks": 5,
+      "prompt": "An IT manager says: \"Staff connect through our VPN, so once they're on the internal network our internal apps don't need their own logins.\" Evaluate this using zero trust and defence in depth.",
+      "scheme": [
+        { "point": "The claim relies on implicit trust from network location, which zero trust removes", "marks": 1, "source": "slides p.17" },
+        { "point": "Being inside the network isn't proof that the user, device or request is trustworthy (e.g. a compromised device or stolen VPN credentials)", "marks": 1, "source": "slides p.17" },
+        { "point": "Each app should authenticate and authorise requests explicitly", "marks": 1, "source": "slides p.17" },
+        { "point": "Grant only the access required, re-evaluated using identity, device and context", "marks": 1, "source": "slides p.17" },
+        { "point": "Defence in depth assumes a control (the VPN) will fail, so another layer must still protect the apps", "marks": 1, "source": "slides p.16" }
+      ],
+      "modelAnswer": "The manager is treating network location as proof of trust, which is exactly what zero trust removes. A device on the VPN could be compromised, or an attacker could use stolen VPN credentials, as happened when the HSE attacker moved through internal systems. Each internal app should explicitly authenticate and authorise each request, grant only the access needed, and take identity, device and context into account. Defence in depth gives the same answer: assume the VPN will fail at some point and make sure another layer still protects the apps.",
+      "mistakes": ["Arguing the VPN should be removed. The point is that it can't be the only control."]
+    },
+    {
+      "id": "w1-x1",
+      "kind": "scenario",
+      "concepts": ["cia", "incident", "defence"],
+      "title": "The 2021 HSE ransomware incident",
+      "case": "In 2021, Ireland's Health Service Executive (HSE) suffered a ransomware attack. A malicious attachment gave the attacker an initial foothold. The attacker then moved through systems and privileged accounts. Later, data was taken and systems were encrypted or shut down, disrupting clinical and administrative work.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Explain how the incident affected each of confidentiality, integrity and availability.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Confidentiality failed: data was exfiltrated", "marks": 1, "source": "slides p.6" },
+            { "point": "Sensitive records left HSE's control", "marks": 1, "source": "slides p.6" },
+            { "point": "Integrity failed: privileged accounts were compromised", "marks": 1, "source": "slides p.6" },
+            { "point": "So trusted systems could be changed and could no longer be trusted", "marks": 1, "source": "slides p.6" },
+            { "point": "Availability failed: systems were encrypted or shut down", "marks": 1, "source": "slides p.6" },
+            { "point": "Clinical and administrative work was disrupted", "marks": 1, "source": "slides p.6" }
+          ],
+          "modelAnswer": "Confidentiality failed because data was exfiltrated: sensitive health records left HSE's control. Integrity failed because privileged accounts were compromised, so systems that staff relied on could be changed by the attacker and could no longer be trusted. Availability failed because systems were encrypted or shut down, disrupting clinical and administrative work. One incident affected all three objectives, in different ways."
+        },
+        {
+          "label": "b",
+          "prompt": "Describe the three stages of the incident and explain why it helps to analyse an incident as a sequence.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Access: the malicious attachment gave an initial foothold", "marks": 1, "source": "slides p.3" },
+            { "point": "Expansion: movement through systems and privileged accounts", "marks": 1, "source": "slides p.3" },
+            { "point": "Impact: data taken, services lost access to systems", "marks": 1, "source": "slides p.3" },
+            { "point": "Each stage can affect different objectives, at different times", "marks": 1, "source": "slides pp.3, 6" },
+            { "point": "Each stage is a separate opportunity to detect and respond before the impact stage", "marks": 1, "source": "slides p.16" }
+          ],
+          "modelAnswer": "The incident moved from access (the attachment gave a foothold), to expansion (moving through systems and privileged accounts), to impact (data taken and systems encrypted). Looking at it as a sequence shows that each stage affects different objectives at different times, and that each stage is a separate chance to detect the attacker and respond before the disruption happens."
+        },
+        {
+          "label": "c",
+          "prompt": "Using the layers of defence in depth, explain which controls could have helped at each stage.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Defence in depth assumes one control will fail, so several layers are needed", "marks": 1, "source": "slides p.16" },
+            { "point": "Prevention at access: e.g. patching, strong authentication, restricting attachments or active content", "marks": 1, "source": "slides p.16" },
+            { "point": "Prevention during expansion: least privilege limits what compromised accounts can reach", "marks": 1, "source": "slides p.16" },
+            { "point": "Detect and respond: find suspicious activity during expansion and contain it quickly", "marks": 1, "source": "slides p.16" },
+            { "point": "Recover: restore trusted service, for example from protected backups", "marks": 1, "source": "slides pp.5, 16" },
+            { "point": "Recovery feeds lessons back into prevention", "marks": 1, "source": "slides p.16" }
+          ],
+          "modelAnswer": "Defence in depth assumes a control will fail, so each stage needs its own layer. At the access stage, prevention (filtering or restricting malicious attachments, patching, strong authentication) reduces the chance of a foothold. During expansion, least privilege limits how far compromised accounts reach, while detection and response should spot unusual movement and privileged-account use and contain it quickly. At the impact stage, recovery restores trusted service from protected backups, and the lessons learned feed back into prevention."
+        },
+        {
+          "label": "d",
+          "prompt": "Explain why availability might be prioritised differently in an emergency department compared with a psychotherapy notes system.",
+          "marks": 3,
+          "scheme": [
+            { "point": "Emergency care: availability dominates, because delay can cause clinical harm", "marks": 1, "source": "slides p.7" },
+            { "point": "Psychotherapy notes: confidentiality weighs more; access may be deliberately restricted, because disclosure can cause lasting harm", "marks": 1, "source": "slides p.7" },
+            { "point": "Priority depends on the system and the consequences of failure; emergency access still needs accountability", "marks": 1, "source": "slides p.7" }
+          ],
+          "modelAnswer": "In an emergency department, records must be available immediately, because a delay can harm a patient, so availability dominates (though access still needs accountability). For psychotherapy notes, disclosure could cause lasting harm, so confidentiality weighs more and access may be deliberately restricted. The objectives can pull in different directions, and the right priority depends on the system and what failure would cost."
+        }
+      ],
+      "mistakes": ["Adding details about the HSE incident that aren't on the slides. Stick to the three stages and the three objectives."]
+    },
+    {
+      "id": "w1-x2",
+      "kind": "scenario",
+      "concepts": ["surface", "cia", "secbasics"],
+      "title": "Brightwater Dental's new online booking",
+      "case": "Brightwater Dental is launching an online service. Patients book appointments through a web form and can upload referral letters as PDFs. A mobile app uses a public API to show upcoming appointments. Staff sign in to an admin page to manage the diary. The site uses a third-party library to send SMS reminders.",
+      "marks": 20,
+      "parts": [
+        {
+          "label": "a",
+          "prompt": "Map Brightwater's attack surface using the four categories from the slides, with at least one example from the case in each.",
+          "marks": 6,
+          "scheme": [
+            { "point": "Interfaces: the booking form, the public API, the staff admin page or login", "marks": 1, "source": "slides p.14" },
+            { "point": "Data: booking inputs and uploaded PDF referral letters", "marks": 1, "source": "slides p.14" },
+            { "point": "Identities: patients, staff and administrators, and any service accounts or tokens", "marks": 1, "source": "slides p.14" },
+            { "point": "Dependencies: the SMS library (and any hosting or cloud services)", "marks": 1, "source": "slides p.14" },
+            { "point": "States that the surface is every reachable boundary, not just the network edge", "marks": 1, "source": "slides p.14" },
+            { "point": "Notes that each new feature adds to the surface", "marks": 1, "source": "slides p.18" }
+          ],
+          "modelAnswer": "Interfaces: the booking form, the public API used by the app, and the staff admin login. Data: everything patients submit, especially the uploaded PDFs, which cross a boundary into the system. Identities: patients, staff and administrators, plus any tokens or service accounts the app and API use. Dependencies: the third-party SMS library and whatever hosting the site relies on. The surface is every reachable boundary, and each new feature (uploads, the API) has added to it."
+        },
+        {
+          "label": "b",
+          "prompt": "Choose two parts of the surface. For each, describe a possible attack vector and the security objective it puts at risk.",
+          "marks": 4,
+          "scheme": [
+            { "point": "A vector for the first surface, e.g. credential stuffing on the staff login", "marks": 1, "source": "slides p.15" },
+            { "point": "The correct objective for it, e.g. confidentiality", "marks": 1, "source": "slides p.15" },
+            { "point": "A vector for the second surface, e.g. malicious file processing via PDF upload, broken object authorisation on the API, or a compromised dependency update", "marks": 1, "source": "slides p.15" },
+            { "point": "The correct objective(s) for it: integrity and availability (upload); confidentiality and integrity (API); all three (dependency)", "marks": 1, "source": "slides p.15" }
+          ],
+          "modelAnswer": "The staff login could face credential stuffing, putting confidentiality at risk, because an attacker could read patient bookings. The public API could suffer broken object authorisation: an attacker changes an appointment ID and reads or edits another patient's booking, which threatens confidentiality and integrity. (Other valid examples: malicious PDF processing threatens integrity and availability; a compromised SMS library update threatens all three.)"
+        },
+        {
+          "label": "c",
+          "prompt": "Compare the CIA priorities for the appointment diary and for uploaded referral letters.",
+          "marks": 5,
+          "scheme": [
+            { "point": "The diary needs strong availability: staff and patients need it when they arrive", "marks": 1, "source": "slides pp.5, 7" },
+            { "point": "The diary needs integrity: wrong times or deleted appointments cause harm", "marks": 1, "source": "slides p.5" },
+            { "point": "Referral letters hold medical details, so confidentiality weighs heavily", "marks": 1, "source": "slides p.7" },
+            { "point": "Priorities differ by system and the consequences of failure", "marks": 1, "source": "slides pp.4, 7" },
+            { "point": "Notes that controls can pull objectives in different directions (e.g. strict access delays vs availability)", "marks": 1, "source": "slides p.7" }
+          ],
+          "modelAnswer": "The diary is mainly about availability and integrity: if it's down or shows the wrong times, patients miss treatment and the clinic stalls. Referral letters contain medical details, so confidentiality matters most: disclosure could cause lasting harm. Security starts with the properties each part must preserve and the cost of failure, and the objectives can pull against each other: restricting letters tightly is right, but the same restrictions on the diary would slow staff down."
+        },
+        {
+          "label": "d",
+          "prompt": "Give five secure-programming decisions the developers should make, and link each to the case.",
+          "marks": 5,
+          "scheme": [
+            { "point": "Treat booking inputs and uploads as untrusted and validate them", "marks": 1, "source": "slides p.18" },
+            { "point": "Enforce authorisation on the server for every API request (a patient only sees their own bookings)", "marks": 1, "source": "slides p.18" },
+            { "point": "Use safe defaults, e.g. the admin page isn't publicly exposed and new accounts have minimal access", "marks": 1, "source": "slides p.18" },
+            { "point": "Encode output when showing patient-entered text", "marks": 1, "source": "slides p.59" },
+            { "point": "Log security events (logins, failed access) so failed prevention is visible", "marks": 1, "source": "slides p.18" },
+            { "point": "Treat the SMS library as a dependency: keep it updated and check its integrity", "marks": 1, "source": "slides pp.14, 57" }
+          ],
+          "modelAnswer": "1) Treat everything patients submit, especially PDFs, as untrusted, and validate type and size. 2) Check on the server, for every API request, that the patient may see that appointment. 3) Use safe defaults: the admin page isn't public and staff accounts start with minimal access. 4) Encode patient-entered text before showing it in the admin page. 5) Log logins, failed access attempts and admin changes so attacks become visible. The SMS library should also be kept updated and checked, because it's part of the surface."
+        }
+      ],
+      "mistakes": ["Listing generic controls without tying them to the case's features."]
+    }
+  ]
+}
