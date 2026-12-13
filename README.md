@@ -1,16 +1,22 @@
 # CSSP Exam Prep
 
-Moodle-style revision for ATU COMP09031 Cybersecurity and Secure Programming: 187 questions across 10 chapters, 56 concepts and 7 question types.
+Moodle-style revision for ATU COMP09031 Cybersecurity and Secure Programming: 187 multiple-choice-style questions across 10 chapters, 56 concepts and 7 question types, plus a written-exam bank of 42 questions on chapters 11 to 15.
 
-It has three modes, each with its own address (`#quiz`, `#infinite`, `#study`) so you can bookmark one:
+It has four modes, each with its own address (`#quiz`, `#infinite`, `#study`, `#written`) so you can bookmark one:
 
 - **Quiz**: practice attempts (check each answer as you go) or exam attempts (marked when you finish). Pick the chapters, question types and length, or use a preset (a 30-question mock exam or a quick 10). There's a Moodle-style navigation grid, a timer, a results page and a filter for questions you got wrong before.
 - **Infinite**: an endless run that explains every answer. When you miss a question it follows the strongest links in the question graph to similar questions, then asks the one you missed again once three others have gone by. With no misses outstanding it draws unseen questions from the chapter you've covered least.
 - **Study**: a concept map you can pan and zoom, coloured by how you've done (80% or more, 50 to 79%, below 50%, not answered). Each concept has a summary, its linked concepts, and its questions with the answers hidden until you reveal them. "Practise this concept" starts an Infinite run focused on it.
+- **Written**: practice for the pen-and-paper exam.
+  - **Quick-check sweep**: one short question per concept. Say how sure you are (Guessing, Unsure or Sure), write an answer, then reveal the marking scheme and tick the points you covered.
+  - **Your concepts**: each concept is rated Gap (below 50%), Shaky (50 to 79%) or Secure (80% or more). It's flagged Overconfident if you said Sure and scored under 60%.
+  - **Practise your gaps**: short-answer and multi-part scenario questions on your weakest concepts.
+  - **Teach it back**: every question can copy a prompt for Claude. Claude marks your answer against the scheme, then asks follow-up questions on what you missed.
+  - **Mock paper**: a timed paper you write on real paper, then mark question by question.
 
 Plain HTML, CSS and JavaScript modules. There's no framework, no build step and no dependencies to install. Node is only needed for the dev server, the tests and the two generator scripts.
 
-Your marks are kept in the browser's `localStorage` (key `cssp-exam-prep:v1`), the last mark for each question. Nothing is sent anywhere, and progress doesn't follow you to another browser or device. The page uses system fonts and makes no outside requests.
+Your marks are kept in the browser's `localStorage`: the last mark for each question (key `cssp-exam-prep:v1`), and for Written mode your typed drafts, confidence and last self-mark (key `cssp-exam-prep:written:v1`). Nothing is sent anywhere, and progress doesn't follow you to another browser or device. The page uses system fonts and makes no outside requests.
 
 ## Running it locally
 
@@ -18,7 +24,7 @@ You need Node 20 or later.
 
 ```sh
 npm start        # serves the site at http://localhost:8080
-npm test         # 30 tests: question bank rules, marking, graph, Infinite mode, single-file build
+npm test         # 57 tests: question bank rules, marking, graph, Infinite mode, written bank and logic, single-file build
 npm run graph    # rebuilds data/graph.json after you edit questions
 npm run bundle   # writes dist/cssp-exam-prep.html
 ```
@@ -91,21 +97,23 @@ This writes one HTML file with the CSS, data and code inlined. It opens straight
 
 ```
 index.html                 page shell: header, mode tabs, side panel, main stage
-css/                       one stylesheet per area (tokens, base, layout, question, quiz, infinite, study)
+css/                       one stylesheet per area (tokens, base, layout, question, quiz, infinite, study, written)
 data/
   chapters.json            the ten chapters, each pointing at its question file
   concepts.json            56 concepts, each with a chapter, a name and a short summary
   questions/*.json         the questions, one file per chapter
   graph.json               generated link strengths (npm run graph)
+  written/index.json       the written-exam topic files, in order
+  written/NN-topic.json    a written topic: its new concepts and its questions with marking schemes
 js/
   main.js                  entry point: loads data, creates the modes, starts the router
-  app/                     shared app context and the hash router (#quiz, #infinite, #study)
-  core/                    logic with no DOM: attempts and marking, the graph, Infinite's picker, text helpers
+  app/                     shared app context and the hash router (#quiz, #infinite, #study, #written)
+  core/                    logic with no DOM: attempts and marking, the graph, Infinite's picker, written self-marking, text helpers
   question-types/          one module per question type, all with the same interface
-  storage/                 saved answer history (localStorage)
+  storage/                 saved answer history and written progress (localStorage)
   data/                    loading the JSON, or the inlined copy in the single-file build
   ui/                      shared rendering: question card, feedback, input binding, DOM helpers
-  modes/quiz|infinite|study/  each mode split into setup, pages, side panel and state
+  modes/quiz|infinite|study|written/  each mode split into setup, pages, side panel and state
 tools/                     dev server, graph builder, single-file bundler, shared file helpers
 tests/                     node:test suites, plus shared helpers
 ```
@@ -158,6 +166,44 @@ Code goes in an optional `code` field. After editing, run `npm run graph` to reb
 - no fine internals the exam won't ask about
 - the correct multiple-choice option is the longest in at most 40% of questions, and the shortest in at most 40%
 - between 35% and 65% of true/false answers are True
+
+## Adding or editing written questions
+
+Written questions live in `data/written/NN-topic.json`, listed in `data/written/index.json`. A topic file has a `chapter`, a `name`, its `slides` page range and any new `concepts`. Its `questions` may use those concepts or any from `data/concepts.json`. Each question has:
+
+- `id`: `w`, the chapter, a hyphen, then a kind letter and a number, for example `w11-s1`
+- `kind`: one of the following
+  - `diagnostic`: a quick check, 2 to 5 marks
+  - `short`: 3 to 8 marks
+  - `scenario`: 15 to 25 marks, split into lettered `parts`
+- `concepts`: 1 to 4 ids
+- `marks`
+- `mistakes`: common mistakes, at least one
+- `tool` (optional): `code-fix`, `read-output`, `choose-tool` or `write-yara`
+- `exhibit` (optional): code or log lines shown with the question, as `{ caption, lines }`
+
+A `diagnostic` or `short` question also has these fields; a `scenario` gives each of its parts a `label`, a `prompt` and the same fields:
+
+- `prompt`
+- `scheme`: the marking points
+- `modelAnswer`
+- `modelCode` (optional): `{ caption, lines }`
+
+A `scenario` question also has a `title` and a `case`. In the case, a blank line starts a new paragraph, and lines starting with "• " become a list.
+
+Each scheme point is `{ point, marks, source, extraCredit? }`:
+
+- `source` names the slide page, for example `slides p.184`.
+- Points marked `extraCredit` are bonus depth: notes-only material or a link to another chapter.
+- A scheme may offer more marks than its question or part is worth. The self-marked score is capped.
+
+`tests/written-bank.test.js` checks the following:
+
+- the structure of each question
+- the mark ranges
+- that part marks add up
+- that every point has a slide source within the deck
+- that every new concept has a quick check and a deeper question
 
 ## The question graph
 

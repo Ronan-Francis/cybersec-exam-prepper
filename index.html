@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/quiz.css">
   <link rel="stylesheet" href="css/infinite.css">
   <link rel="stylesheet" href="css/study.css">
+  <link rel="stylesheet" href="css/written.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-mode="quiz">
@@ -23,6 +24,7 @@
       <button type="button" data-mode="quiz" aria-current="page" disabled>Quiz</button>
       <button type="button" data-mode="infinite">Infinite</button>
       <button type="button" data-mode="study">Study</button>
+      <button type="button" data-mode="written">Written</button>
     </nav>
   </div>
 </header>
@@ -32,6 +34,9 @@
 
     <!-- Infinite mode fills this block (js/modes/infinite/infinite-side-panel.js). -->
     <section class="block inf-block" id="infiniteSide" hidden aria-label="Infinite session"></section>
+
+    <!-- Written mode fills this block (js/modes/written/written-pages.js). -->
+    <section class="block" id="writtenSide" hidden aria-label="Written exam"></section>
 
     <!-- Quiz mode: navigation (js/modes/quiz/quiz-nav.js) and setup form (js/modes/quiz/quiz-setup.js). -->
     <div class="side-group" id="quizSide" hidden>

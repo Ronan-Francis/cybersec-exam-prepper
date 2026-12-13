@@ -1,5 +1,5 @@
 /**
- * Entry point: load the data, build the shared app context, create the three modes and start the router.
+ * Entry point: load the data, build the shared app context, create the four modes and start the router.
  */
 
 import { loadAppData } from "./data/load-data.js";
@@ -8,13 +8,14 @@ import { createRouter, bindCrossModeLinks } from "./app/router.js";
 import { createQuizMode } from "./modes/quiz/quiz-mode.js";
 import { createInfiniteMode } from "./modes/infinite/infinite-mode.js";
 import { createStudyMode } from "./modes/study/study-mode.js";
+import { createWrittenMode } from "./modes/written/written-mode.js";
 import { $, $$ } from "./ui/dom.js";
 import { escapeHtml } from "./core/text.js";
 
 async function start() {
   const app = createAppContext(await loadAppData());
   const router = createRouter({
-    modes: [createQuizMode(app), createInfiniteMode(app), createStudyMode(app)],
+    modes: [createQuizMode(app), createInfiniteMode(app), createStudyMode(app), createWrittenMode(app)],
     tabs: $$(".modetabs button"),
     defaultMode: "quiz"
   });

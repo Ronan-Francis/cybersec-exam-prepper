@@ -1,0 +1,100 @@
+/* Written mode: overview cards and concept tables, a written question with its marking scheme, mock paper and summaries. */
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Overview */
+.wr-lead { font-size: 16px; max-width: 75ch; }
+.wr-steps { margin: 0; padding-left: 22px; display: grid; gap: 4px; max-width: 80ch; }
+.wr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.wr-card { display: grid; gap: 8px; align-content: start; }
+.wr-card .btn { justify-self: start; }
+.wr-concepts { margin-bottom: 8px; }
+.wr-concepts caption { text-align: left; font-weight: 700; padding: 6px 0; }
+.wr-concepts td:first-child { width: 55%; }
+.wr-cname { font-weight: 700; }
+.wr-sum summary { cursor: pointer; font-size: 13px; color: var(--accent); width: fit-content; }
+.wr-sum p { font-size: 14px; margin-top: 4px; max-width: 70ch; }
+
+/* Status and label badges */
+.wr-badge { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.5; padding: 0 7px; border-radius: 10px; border: 1px solid var(--line-strong); white-space: nowrap; }
+.wr-badge.good { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.wr-badge.part { background: var(--part-soft); border-color: var(--part); color: var(--part); }
+.wr-badge.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.wr-badge.over { background: var(--bad); border-color: var(--bad); color: var(--bg); }
+.wr-badge.none, .wr-badge.kind { color: var(--muted); }
+.wr-badge.extra { border-style: dashed; font-weight: 400; color: inherit; }
+
+/* A question */
+.wq { display: grid; gap: 12px; }
+.wq h3 { font-size: 17px; }
+.wr-case-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 75ch; }
+.wr-exhibit { margin: 0; display: grid; gap: 4px; }
+.wr-exhibit figcaption { font-weight: 700; }
+.wr-conf { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.wr-conf legend { font-weight: 700; width: auto; margin: 0; padding: 0 4px; }
+.wr-conf-opts { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.wr-part { display: grid; gap: 8px; padding-top: 4px; }
+.wr-part-head { font-size: 15px; font-weight: 400; max-width: 80ch; }
+.wr-part-head.small { font-weight: 700; }
+.wr-part-label { font-weight: 700; }
+.wr-answer { width: 100%; min-height: 6em; resize: vertical; font: inherit; line-height: 1.5; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.wr-locked { white-space: pre-wrap; border-left: 3px solid var(--line-strong); padding: 6px 12px; background: var(--surface-2); border-radius: var(--radius); max-width: 80ch; }
+
+/* Marking scheme: a checklist of points, each with its marks and slide source. */
+.wr-scheme { gap: 10px; }
+.wr-scheme-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; max-width: none !important; }
+.wr-sec-score { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wr-points { list-style: none; padding: 0 !important; display: grid; gap: 2px; }
+.wr-points label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 5px 6px; margin: 0 -6px; border-radius: var(--radius); cursor: pointer; }
+.wr-points label:hover { background: color-mix(in srgb, var(--outcome-ink) 8%, transparent); }
+.wr-points input { margin-top: 3px; }
+.wr-points label:has(input:checked) .wr-pt { font-weight: 700; }
+.wr-pt-meta { grid-column: 2; opacity: 0.85; }
+.wr-model summary { cursor: pointer; font-weight: 700; }
+.wr-model > p, .wr-model > figure { margin-top: 8px; }
+.wr-mistakes { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.wr-mistakes h4 { font-size: 14px; margin: 0 0 4px; }
+.wr-mistakes ul { margin: 0; padding-left: 20px; }
+.wr-total { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.wr-total p { font-size: 16px; }
+.wr-teach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.wr-prompt-box summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.wr-prompt-box p { margin: 6px 0; max-width: 75ch; }
+.wr-prompt { width: 100%; font: 400 13px/1.5 var(--font-mono); padding: 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-2); color: var(--ink); }
+
+/* Summaries, browsing and side block */
+.wr-bigscore { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wr-bigscore .muted { font-size: 16px; font-weight: 400; }
+.wr-weak, .wr-qlist, .wr-sidestats { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.wr-weak li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.wr-topic { display: grid; gap: 8px; }
+.wr-qlist li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--line); }
+.wr-qlist .wr-badge { justify-self: start; }
+.wr-sidestats { margin-bottom: 10px; font-size: 14px; }
+
+/* Mock paper */
+.wr-mock-form { display: grid; gap: 14px; }
+.wr-mock-row { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.wr-mock-row input[type="number"] { width: 7em; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); padding: 6px 8px; }
+.wr-paperbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.wr-clock { font: 700 24px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.wr-clock.over { color: var(--bad); }
+.wr-paperbar .qactions { margin-left: auto; }
+.wr-paperlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+.wr-paperq { display: grid; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.wr-paperparts { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; max-width: 80ch; }
+
+@media (max-width: 560px) {
+  .wr-qlist li { grid-template-columns: minmax(0, 1fr); }
+  .wr-concepts td:first-child { width: auto; }
+}
+
+/* Printing a mock paper: just the questions. */
+@media print {
+  .topbar, .side, .wr-paperbar .qactions, .wr-clock { display: none !important; }
+  .workspace { display: block; padding: 0; }
+  .wr-paperbar { position: static; border: 0; }
+  .wr-paperq { break-inside: avoid; }
+  .codewrap { overflow: visible; }
+  .codeblock { white-space: pre-wrap; }
+}

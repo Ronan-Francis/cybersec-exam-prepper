@@ -1,7 +1,7 @@
 /**
- * Switches between the three modes. Each mode is { name, enter(params), leave() }, plus an optional
+ * Switches between the modes. Each mode is { name, enter(params), leave() }, plus an optional
  * confirmLeave() that returns false to stay put (Quiz asks before abandoning an attempt).
- * The active mode is kept in the page hash (#quiz, #infinite, #study) so it can be bookmarked,
+ * The active mode is kept in the page hash (#quiz, #infinite, #study, #written) so it can be bookmarked,
  * and Back and Forward move between modes. Entering a mode starts it afresh (a new quiz, a new
  * Infinite session), so the tab of the mode already showing is disabled rather than restarting it.
  *
