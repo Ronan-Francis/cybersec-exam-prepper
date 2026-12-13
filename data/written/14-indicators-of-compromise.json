@@ -1,6 +1,7 @@
 {
   "chapter": 14,
   "name": "Malware artefacts and indicators of compromise",
+  "short": "Indicators",
   "slides": "pp. 195–198",
   "concepts": [
     {

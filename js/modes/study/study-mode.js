@@ -1,9 +1,11 @@
 /**
  * Study mode: the concept map beside a panel that explains the selected concept and lists its questions
- * with the answers hidden until revealed.
+ * with the answers hidden until revealed. The map covers both banks: the lecture concepts and the
+ * written-only ones, coloured by multiple-choice and written results together.
  */
 
 import { $, isNarrowScreen, scrollBehaviour } from "../../ui/dom.js";
+import { buildStudyMap } from "./study-map-data.js";
 import { layoutConceptMap } from "./concept-map-layout.js";
 import { renderConceptMap } from "./concept-map-svg.js";
 import { attachPanZoom, applyView, zoomView } from "./pan-zoom.js";
@@ -13,6 +15,7 @@ const BUTTON_ZOOM = 0.75;
 
 export function createStudyMode(app) {
   const { stage } = app.elements;
+  let map = null;      // chapters and concepts shown, built on first visit
   let layout = null;   // computed on first visit
   let view = null;     // current viewBox
   let selected = null; // concept id or null
@@ -25,13 +28,13 @@ export function createStudyMode(app) {
           <div class="map-bar">
             <h2 id="maph">Concept map</h2>
             <ul class="legend" aria-label="Colour key">
-              <li><i class="lg good"></i>80% or more</li><li><i class="lg part"></i>50 to 79%</li><li><i class="lg bad"></i>Below 50%</li><li><i class="lg none"></i>Not answered</li>
+              <li><i class="lg good"></i>80% or more</li><li><i class="lg part"></i>50 to 79%</li><li><i class="lg bad"></i>Below 50%</li><li><i class="lg none"></i>Not answered</li><li><i class="lg oc"></i>Overconfident (written)</li>
             </ul>
             <div class="zoom" role="group" aria-label="Zoom">
               <button type="button" class="btn" data-zoom="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-zoom="fit">Fit</button>
             </div>
           </div>
-          <svg id="graphSvg" role="group" aria-label="Concept map: ten chapters with their concepts" preserveAspectRatio="xMidYMid meet">${renderConceptMap(app, layout, selected)}</svg>
+          <svg id="graphSvg" role="group" aria-label="Concept map: ${map.chapters.length} chapters with their concepts" preserveAspectRatio="xMidYMid meet">${renderConceptMap(app, map, layout, selected)}</svg>
           <p class="map-hint">Select a concept to study it. Drag to move the map and scroll to zoom.</p>
         </section>
         <aside class="block study-panel" id="studyPanel" aria-live="polite">${panelHtml()}</aside>
@@ -41,7 +44,7 @@ export function createStudyMode(app) {
     attachPanZoom(svg, { getView: () => view, setView, bounds: layout.bounds, onSelect: select, signal: listeners.signal });
   }
 
-  const panelHtml = () => (selected ? renderConceptPanel(app, selected) : renderOverviewPanel(app));
+  const panelHtml = () => (selected ? renderConceptPanel(app, map, selected) : renderOverviewPanel(app, map));
 
   function setView(next) {
     view = next;
@@ -52,7 +55,7 @@ export function createStudyMode(app) {
   function select(conceptId) {
     selected = conceptId;
     const keyboardOnMap = document.activeElement?.closest?.("#graphSvg");
-    $("#graphSvg").innerHTML = renderConceptMap(app, layout, selected);
+    $("#graphSvg").innerHTML = renderConceptMap(app, map, layout, selected);
     const panel = $("#studyPanel");
     panel.innerHTML = panelHtml();
     panel.scrollTop = 0;
@@ -85,7 +88,8 @@ export function createStudyMode(app) {
     name: "study",
     /** params.concept: a concept id to open, null for the overview, or undefined to keep the last selection. */
     enter(params = {}) {
-      layout ||= layoutConceptMap(app);
+      map ||= buildStudyMap(app);
+      layout ||= layoutConceptMap(map);
       view ||= { ...layout.bounds };
       if (params.concept !== undefined) selected = params.concept;
       listeners = new AbortController();

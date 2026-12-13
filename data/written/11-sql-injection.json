@@ -1,6 +1,7 @@
 {
   "chapter": 11,
   "name": "SQL injection",
+  "short": "SQL injection",
   "slides": "pp. 183–186",
   "concepts": [
     {

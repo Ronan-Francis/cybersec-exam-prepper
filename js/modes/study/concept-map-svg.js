@@ -1,5 +1,6 @@
 /**
- * Draws the concept map as SVG: chapter hubs, concept dots coloured by performance, and links.
+ * Draws the concept map as SVG: chapter hubs, concept dots coloured by performance (multiple choice and
+ * written combined), and links. A dashed ring marks a concept you were overconfident on in Written mode.
  * With a concept selected, everything except it and its closest concepts is dimmed.
  */
 
@@ -9,12 +10,12 @@ import { conceptPerformance } from "./concept-performance.js";
 const RELATED_SHOWN = 5;
 const n1 = value => value.toFixed(1);
 
-export function renderConceptMap(app, layout, selected) {
-  const related = selected ? app.graph.relatedConcepts(selected, RELATED_SHOWN).map(([id]) => id) : [];
+export function renderConceptMap(app, map, layout, selected) {
+  const related = selected ? map.relatedConcepts(selected, RELATED_SHOWN).map(([id]) => id) : [];
   const isDimmed = id => selected && id !== selected && !related.includes(id);
   return `<g class="g-edges">${chapterLinks(layout, selected)}${conceptLinks(layout, selected, related)}</g>` +
     `<g class="g-nodes">${layout.hubs.map(hub => chapterHub(hub, selected)).join("")}` +
-    `${layout.nodes.map(node => conceptNode(app, node, selected, isDimmed(node.id))).join("")}</g>`;
+    `${layout.nodes.map(node => conceptNode(app, map, node, selected, isDimmed(node.id))).join("")}</g>`;
 }
 
 function chapterLinks(layout, selected) {
@@ -39,14 +40,23 @@ function chapterHub(hub, selected) {
     `<circle r="${hub.r}"/><text class="hub-num" dy="4.5">${pad2(hub.chapter)}</text><text class="hub-label" y="38">${escapeHtml(hub.lines[0])}</text></g>`;
 }
 
-function conceptNode(app, node, selected, dimmed) {
+function conceptNode(app, map, node, selected, dimmed) {
   const performance = conceptPerformance(app, node.id);
-  const concept = app.conceptById.get(node.id);
-  const summary = performance.answered
-    ? `${Math.round(performance.average * 100)}% across ${performance.answered} of ${performance.total} questions answered`
-    : `${performance.total} questions, none answered yet`;
+  const concept = map.conceptById.get(node.id);
+  const overconfident = performance.written.overconfident;
   const classes = ["g-c", performance.band, node.id === selected ? "sel" : "", dimmed ? "dim" : ""].filter(Boolean).join(" ");
   const label = node.lines.map((line, i) => `<text y="${22 + i * 15}">${escapeHtml(line)}</text>`).join("");
-  return `<g class="${classes}" data-concept="${node.id}" role="button" tabindex="0" aria-label="${escapeHtml(`${concept.name}: ${summary}`)}" transform="translate(${n1(node.x)} ${n1(node.cy)})">` +
-    `<circle r="${node.r}"/>${label}</g>`;
+  return `<g class="${classes}" data-concept="${node.id}" role="button" tabindex="0" aria-label="${escapeHtml(`${concept.name}: ${spokenSummary(performance)}`)}" transform="translate(${n1(node.x)} ${n1(node.cy)})">` +
+    `${overconfident ? `<circle class="oc-ring" r="${node.r + 4}"/>` : ""}<circle r="${node.r}"/>${label}</g>`;
 }
+
+/** What a screen reader hears for a concept dot. */
+function spokenSummary({ mcq, written, average }) {
+  if (average === null) return "not answered yet";
+  const parts = [];
+  if (mcq.answered) parts.push(`multiple choice ${pct(mcq.average)}`);
+  if (written.answered) parts.push(`written ${pct(written.average)}${written.overconfident ? ", overconfident" : ""}`);
+  return `${pct(average)} overall (${parts.join("; ")})`;
+}
+
+const pct = fraction => `${Math.round(fraction * 100)}%`;

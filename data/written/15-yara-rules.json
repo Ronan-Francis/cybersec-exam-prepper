@@ -1,6 +1,7 @@
 {
   "chapter": 15,
   "name": "Writing YARA rules",
+  "short": "YARA rules",
   "slides": "pp. 199–202",
   "note": "The slides teach how to design, test and maintain a rule, not YARA syntax. Where you are asked to write a rule, the marks are for your choice of features and your condition logic. Syntax shown in model answers is illustrative.",
   "concepts": [

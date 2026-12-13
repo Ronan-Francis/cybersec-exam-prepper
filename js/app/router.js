@@ -66,12 +66,17 @@ export function createRouter({ modes, tabs, defaultMode, win = window }) {
  * Buttons that jump between modes from anywhere on the page:
  *   data-study="conceptId"     opens that concept in Study mode (data-study="" opens the overview)
  *   data-practise="conceptId"  starts an Infinite session focused on it
+ *   data-written-practise="conceptId"  starts written practice on it
+ *   data-written-question="questionId"  opens that written question in Written mode
  */
 export function bindCrossModeLinks(router, doc = document) {
   doc.addEventListener("click", event => {
-    const button = event.target.closest("button[data-study], button[data-practise]");
+    const button = event.target.closest("button[data-study], button[data-practise], button[data-written-practise], button[data-written-question]");
     if (!button) return;
-    if (button.dataset.study !== undefined) router.go("study", { concept: button.dataset.study || null });
-    else router.go("infinite", { focus: button.dataset.practise });
+    const { study, practise, writtenPractise, writtenQuestion } = button.dataset;
+    if (study !== undefined) router.go("study", { concept: study || null });
+    else if (practise) router.go("infinite", { focus: practise });
+    else if (writtenPractise) router.go("written", { practise: writtenPractise });
+    else router.go("written", { question: writtenQuestion });
   });
 }

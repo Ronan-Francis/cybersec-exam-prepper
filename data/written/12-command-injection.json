@@ -1,6 +1,7 @@
 {
   "chapter": 12,
   "name": "OS command injection",
+  "short": "Command injection",
   "slides": "pp. 187–190",
   "concepts": [
     {

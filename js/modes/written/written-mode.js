@@ -9,16 +9,15 @@
  */
 
 import { $ } from "../../ui/dom.js";
-import { indexWrittenBank, sectionsOf, sectionScore, questionScore, gapConcepts, sweepQueue, practiceQueue, buildMockPaper, suggestedMinutes, formatClock, teachBackPrompt } from "../../core/written.js";
-import { createWrittenProgress } from "../../storage/written-progress.js";
+import { sectionsOf, sectionScore, questionScore, gapConcepts, sweepQueue, practiceQueue, buildMockPaper, suggestedMinutes, formatClock, teachBackPrompt } from "../../core/written.js";
 import { renderHome, renderQuestionPage, renderRunSummary, renderBrowse, renderMockSetup, renderMockPaper, renderSide } from "./written-pages.js";
 
 const DEFAULT_SHORT = 3;
 const DEFAULT_SCENARIO = 2;
 
-export function createWrittenMode(app, { progress = createWrittenProgress() } = {}) {
+export function createWrittenMode(app, { progress = app.writtenProgress } = {}) {
   const { stage, writtenSide } = app.elements;
-  const bank = indexWrittenBank(app.written, app);
+  const bank = app.writtenBank;
   const ctx = { bank, progress };
   const lastResult = id => progress.lastResult(id);
   const missingChapters = app.chapters.map(c => c.id).filter(id => !bank.topics.some(t => t.chapter === id));
@@ -208,6 +207,18 @@ export function createWrittenMode(app, { progress = createWrittenProgress() } = 
     clock = null;
   }
 
+  /** Starts the run another mode asked for, if it names something in the bank. */
+  function openFromParams({ practise, question }) {
+    if (practise && bank.conceptById.has(practise)) return startPractice([practise], `Practise: ${bank.conceptById.get(practise).name}`);
+    const target = question && bank.questionById.get(question);
+    if (target) startBrowse(target.chapter, bank.questions.filter(q => q.chapter === target.chapter).findIndex(q => q.id === target.id));
+  }
+
+  function startBrowse(chapter, index) {
+    const topic = bank.topics.find(t => t.chapter === chapter);
+    startRun("browse", `Chapter ${chapter}: ${topic.name}`, bank.questions.filter(q => q.chapter === chapter).map(q => q.id), index);
+  }
+
   /* ---------- Events ---------- */
 
   function handleClick(event) {
@@ -221,8 +232,7 @@ export function createWrittenMode(app, { progress = createWrittenProgress() } = 
     }
     if (button.dataset.browse) {
       const [chapter, index] = button.dataset.browse.split(":").map(Number);
-      const topic = bank.topics.find(t => t.chapter === chapter);
-      return startRun("browse", `Chapter ${chapter}: ${topic.name}`, bank.questions.filter(q => q.chapter === chapter).map(q => q.id), index);
+      return startBrowse(chapter, index);
     }
     if (act === "home") {
       if (state.page === "mock-paper" && !window.confirm("Leave the mock paper? The timer stops and the paper is discarded.")) return;
@@ -282,7 +292,8 @@ export function createWrittenMode(app, { progress = createWrittenProgress() } = 
 
   return {
     name: "written",
-    enter() {
+    /** params.practise: a concept to practise; params.question: a written question to open (both from Study). */
+    enter(params = {}) {
       state = { page: "home", settings: state.settings };
       listeners = new AbortController();
       const options = { signal: listeners.signal };
@@ -293,7 +304,8 @@ export function createWrittenMode(app, { progress = createWrittenProgress() } = 
       stage.addEventListener("toggle", handleToggle, { ...options, capture: true });
       writtenSide.addEventListener("click", handleClick, options);
       writtenSide.hidden = false;
-      render();
+      openFromParams(params);
+      if (state.page === "home") render();
     },
     confirmLeave() {
       return state.page !== "mock-paper" || window.confirm("Leave the mock paper? The timer stops and the paper is discarded.");

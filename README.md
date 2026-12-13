@@ -6,7 +6,7 @@ It has four modes, each with its own address (`#quiz`, `#infinite`, `#study`, `#
 
 - **Quiz**: practice attempts (check each answer as you go) or exam attempts (marked when you finish). Pick the chapters, question types and length, or use a preset (a 30-question mock exam or a quick 10). There's a Moodle-style navigation grid, a timer, a results page and a filter for questions you got wrong before.
 - **Infinite**: an endless run that explains every answer. When you miss a question it follows the strongest links in the question graph to similar questions, then asks the one you missed again once three others have gone by. With no misses outstanding it draws unseen questions from the chapter you've covered least.
-- **Study**: a concept map you can pan and zoom, coloured by how you've done (80% or more, 50 to 79%, below 50%, not answered). Each concept has a summary, its linked concepts, and its questions with the answers hidden until you reveal them. "Practise this concept" starts an Infinite run focused on it.
+- **Study**: a concept map you can pan and zoom, covering all 15 chapters. Each concept is coloured by how you've done (80% or more, 50 to 79%, below 50%, not answered). The colour is the average of your multiple-choice score and your written self-mark, each counting equally; the two are still stored separately. A dashed ring marks a concept you were overconfident on in Written mode. Each concept shows a summary, both results, its linked concepts, its written questions (each opens in Written mode) and its multiple-choice questions with the answers hidden until you reveal them. You can practise it as an Infinite run or as written practice. Chapters 11 to 15 have written questions only.
 - **Written**: practice for the pen-and-paper exam.
   - **Quick-check sweep**: one short question per concept. Say how sure you are (Guessing, Unsure or Sure), write an answer, then reveal the marking scheme and tick the points you covered.
   - **Your concepts**: each concept is rated Gap (below 50%), Shaky (50 to 79%) or Secure (80% or more). It's flagged Overconfident if you said Sure and scored under 60%.
@@ -24,7 +24,7 @@ You need Node 20 or later.
 
 ```sh
 npm start        # serves the site at http://localhost:8080
-npm test         # 59 tests: question bank rules, marking, graph, Infinite mode, written bank and logic, single-file build
+npm test         # 66 tests: question bank rules, marking, graph, Infinite mode, written bank and logic, the Study map, single-file build
 npm run graph    # rebuilds data/graph.json after you edit questions
 npm run bundle   # writes dist/cssp-exam-prep.html
 ```
